@@ -203,9 +203,12 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
   the whole directory is passthrough-copied, so an unused image still ships). `lighthouse-config`
   guards `lighthouserc.json` itself: every audited URL still resolves to a source
   file (`staticDistDir` serves a missing one as the 404 page and reports healthy
-  scores), every URL is asserted on LCP and `uses-responsive-images` and
-  hard-fails on accessibility / best-practices / SEO, and scores are averaged
-  over more than one run. `theme-tokens` fails any `.njk` whose
+  scores; a tag URL must be a tag some post still carries, `%20`-encoded), a
+  post, a tag page and `/reads/` are all audited, every URL is asserted on LCP,
+  `uses-responsive-images` and the image/document weight budgets and hard-fails
+  on accessibility / best-practices / SEO, and scores are averaged over more
+  than one run. The 2019 GIF post is deliberately unaudited (see `.gif` in
+  `scripts/image-budgets.js`). `theme-tokens` fails any `.njk` whose
   `class` attribute names a fixed Tailwind palette color (`text-gray-400`,
   `border-gray-200`, …): those stay put while the theme flips, which is how the
   post subtitle and byline shipped at 2.6:1 and 2.85:1. Use the CSS-variable

@@ -13,12 +13,31 @@ const config = JSON.parse(fs.readFileSync(path.join(repoRoot, 'lighthouserc.json
 // source file that produces it, and keep the assertions that caught the
 // regressions in #371 from being dropped.
 
+// Every tag some post declares in its front matter (`tags: ["a", "b"]`).
+function postTags() {
+  const blogDir = path.join(repoRoot, 'src', 'blog');
+  const tags = new Set();
+  for (const file of fs.readdirSync(blogDir).filter((f) => f.endsWith('.md'))) {
+    const match = fs.readFileSync(path.join(blogDir, file), 'utf8').match(/^tags:\s*\[(.*)\]/m);
+    if (match) for (const tag of match[1].matchAll(/"([^"]+)"/g)) tags.add(tag[1]);
+  }
+  return tags;
+}
+
 // The source files Eleventy could build an audited URL from: a post markdown
-// file, a sibling template, or a directory-index template.
+// file, a sibling template, or a directory-index template. A tag page comes
+// from the paginated src/tags/tag.njk, but only while some post still carries
+// the tag — otherwise there is no page and Lighthouse audits the 404.
 function sourcesFor(url) {
-  const slug = new URL(url).pathname.replace(/\/index\.html$/, '').replace(/^\/|\/$/g, '');
+  const slug = decodeURIComponent(new URL(url).pathname)
+    .replace(/\/index\.html$/, '')
+    .replace(/^\/|\/$/g, '');
   if (slug === '') {
     return [path.join(repoRoot, 'src', 'index.njk')];
+  }
+  const tag = slug.match(/^tags\/(.+)$/);
+  if (tag) {
+    return postTags().has(tag[1]) ? [path.join(repoRoot, 'src', 'tags', 'tag.njk')] : [];
   }
   return [
     path.join(repoRoot, 'src', `${slug}.md`),
@@ -47,6 +66,39 @@ test('a blog post page is among the audited URLs', () => {
     postUrls.length > 0,
     'no post page in lighthouserc.json — post-layout regressions (cover banner, LCP) go unmeasured'
   );
+});
+
+// #478: tag pages (the most cover thumbnails outside /blog/) and /reads/ (the
+// second-largest HTML document) went unaudited — the same blind spot #371
+// slipped through.
+test('a tag page and /reads/ are among the audited URLs', () => {
+  const pathnames = urls.map((url) => new URL(url).pathname);
+  assert.ok(
+    pathnames.some((p) => /^\/tags\/[^/]+\/index\.html$/.test(p)),
+    'no tag page in lighthouserc.json — tag-page regressions go unmeasured'
+  );
+  assert.ok(
+    pathnames.includes('/reads/index.html'),
+    'no /reads/ in lighthouserc.json — its document weight goes unmeasured'
+  );
+});
+
+// The page-weight budgets, not just LCP and responsive images, must cover
+// every audited URL.
+test('every audited URL is held to the image and document weight budgets', () => {
+  const matrix = config.ci.assert.assertMatrix;
+  for (const url of urls) {
+    const pathname = new URL(url).pathname;
+    const matching = matrix.filter((entry) =>
+      new RegExp(entry.matchingUrlPattern).test(`http://localhost${pathname}`)
+    );
+    for (const audit of ['resource-summary:image:size', 'resource-summary:document:size']) {
+      assert.ok(
+        matching.some((entry) => entry.assertions[audit]?.[0] === 'error'),
+        `${pathname} has no error-level "${audit}" budget`
+      );
+    }
+  }
 });
 
 test('every audited URL is asserted on LCP and responsive images', () => {
