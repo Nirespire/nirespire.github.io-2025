@@ -22,8 +22,18 @@ runs:
       run: npm ci
       shell: bash
 
+    # Bounded, with one retry (#476): --with-deps runs apt-get, and a stalled
+    # Ubuntu mirror once hung this step until the job timeout cancelled a main
+    # deploy. Composite steps can't take timeout-minutes, so use timeout(1);
+    # dpkg --configure -a recovers an install the first attempt cut short.
     - name: Install Playwright browsers
-      run: npx playwright install --with-deps
+      run: |
+        timeout -k 30 300 npx playwright install --with-deps || {
+          echo "::warning::playwright install failed or timed out; retrying once"
+          sudo dpkg --configure -a || true
+          sleep 10
+          timeout -k 30 300 npx playwright install --with-deps
+        }
       shell: bash
 
     # Single source of truth for the check suite. The pre-push hook

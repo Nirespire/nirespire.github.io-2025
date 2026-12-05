@@ -294,6 +294,10 @@ Every `actions/checkout` sets `persist-credentials: false`, so no token sits in
 (the content-update workflows) authenticate git inside their push step only,
 via `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_0`/`GIT_CONFIG_VALUE_0`; guarded by
 `tests/unit/workflow-credentials.test.js`.
+Every CI `npx playwright install` (its `--with-deps` runs apt) is wrapped in
+`timeout` with one retry — a stalled apt mirror once hung it until the job
+timeout cancelled a main deploy; composite steps cannot take `timeout-minutes`.
+Guarded by `tests/unit/workflow-install-timeouts.test.js`.
 
 The PR workflows carry **no `branches:` filter**, deliberately — every level of a
 stacked PR runs the same gates, not just the one based on `main`.
