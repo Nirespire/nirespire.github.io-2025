@@ -55,8 +55,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Bounded with one retry, like setup-and-test (#476): a stalled apt
+      # mirror must not hang the job until its timeout.
       - name: Install Playwright (chromium)
-        run: npx playwright install --with-deps chromium
+        run: |
+          timeout -k 30 300 npx playwright install --with-deps chromium || {
+            echo "::warning::playwright install failed or timed out; retrying once"
+            sudo dpkg --configure -a || true
+            sleep 10
+            timeout -k 30 300 npx playwright install --with-deps chromium
+          }
 
       - name: Build site
         run: npm run build
