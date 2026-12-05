@@ -25,6 +25,7 @@
   },
   "scripts": {
     "start": "npx eleventy --serve",
+    "serve:site": "eleventy-dev-server --dir=_site --port=8080",
     "build:css": "npx tailwindcss -i ./src/assets/css/styles.css -o ./src/assets/css/tailwind-built.css --minify",
     "build": "npm run build:css && npx eleventy",
     "watch:css": "npx tailwindcss -i ./src/assets/css/styles.css -o ./src/assets/css/tailwind-built.css --watch",

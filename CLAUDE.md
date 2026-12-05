@@ -11,6 +11,7 @@ for what belongs where.
 npm run dev          # build + serve + watch CSS (concurrently) — use this for development
 npm run build        # production build → _site/ (build:css, then eleventy)
 npm run start        # 11ty serve only (no CSS build/watch)
+npm run serve:site   # serve the already-built _site/ as-is (what E2E uses under CI=true)
 npm run build:css    # compile + minify Tailwind → src/assets/css/tailwind-built.css
 npm run watch:css    # rebuild the stylesheet on change
 npm test             # Playwright E2E tests (Chromium, Firefox, WebKit)
@@ -166,8 +167,12 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
 
 ## Testing
 
-- **E2E** — Playwright specs in `tests/*.spec.ts`, run against the dev server on
-  localhost:8080 across Chromium, Firefox, and WebKit.
+- **E2E** — Playwright specs in `tests/*.spec.ts`, run on localhost:8080 across
+  Chromium, Firefox, and WebKit. Locally the web server is `npm run dev`; with
+  `CI` set (CI and the pre-push hook) it is `serve:site`, serving the `_site/`
+  that `verify` just built rather than rebuilding it twice, with 4 workers (the
+  runners' vCPU count; serial E2E was ~75% of `verify`). So `CI=1 npm test`
+  needs a fresh `npm run build` first, or it tests stale output.
 - **Accessibility** — `tests/a11y.spec.ts` uses `@axe-core/playwright` against
   every main page and fails on any `serious` or `critical` WCAG 2.1 A/AA violation.
   Every page is scanned in **both themes** (`test.use({ colorScheme })`, which
