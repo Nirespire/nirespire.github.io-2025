@@ -277,6 +277,14 @@ Workflows:
   Dependabot-triggered runs read the *Dependabot* secret store rather than
   Actions secrets, so `CLAUDE_CODE_OAUTH_TOKEN` arrives empty. A failing review
   job blocked auto-merge on every Dependabot PR; a skipped one does not.
+- `.github/workflows/claude.yml` — the `@claude` agent: a mention in an issue
+  (opened/assigned), issue/PR comment, review comment or review runs
+  `claude-code-action` with read-only `contents`/`pull-requests`/`issues`,
+  `actions: read` (CI results), `id-token: write`, a 30-min timeout and a
+  per-thread non-cancelling `concurrency` group. Who can invoke it rests on the
+  action's default write-access check on the actor — never add
+  `allowed_non_write_users` or `allowed_bots` (`tests/unit/workflow-docs.test.js`
+  fails on either, and on any workflow file this list does not name).
 
 Every `uses:` in workflows is pinned to a full commit SHA with a `# vN` comment (Dependabot's `github-actions` ecosystem bumps both); never reintroduce a bare tag.
 Every `actions/checkout` sets `persist-credentials: false`, so no token sits in
