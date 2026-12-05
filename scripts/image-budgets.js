@@ -15,7 +15,13 @@ const BUDGETS = {
   '.jpg': 400 * 1024,
   '.jpeg': 400 * 1024,
   '.webp': 300 * 1024,
-  '.gif': 1100 * 1024, // legacy animated gif in a 2019 post; do not add more
+  // Legacy animated gif in a 2019 post; do not add more. It is a known
+  // exception to Lighthouse CI too: the post that ships it
+  // (/blog/2019-06-11-why-i-think-software-should-be-rewritten-every-three-years/,
+  // ~885 KB as its 400w rendition) would fail the 500 KB per-page image budget
+  // in lighthouserc.json, so it is deliberately left out of the audited URLs
+  // (#381, #478).
+  '.gif': 1100 * 1024,
   '.svg': 100 * 1024,
   '.ico': 50 * 1024,
 };

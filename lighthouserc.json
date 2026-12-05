@@ -6,7 +6,9 @@
         "http://localhost/index.html",
         "http://localhost/blog/index.html",
         "http://localhost/blog/2026-06-14-practical-intro-to-genai-terms/index.html",
-        "http://localhost/about/index.html"
+        "http://localhost/about/index.html",
+        "http://localhost/reads/index.html",
+        "http://localhost/tags/software%20engineering/index.html"
       ],
       "numberOfRuns": 3,
       "settings": {
