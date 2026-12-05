@@ -191,7 +191,9 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
   a raw `&` in copy, an `<img>` without `alt`, duplicate unnamed landmarks.
 - **Unit** — Node's built-in test runner (`node --test`) over `tests/unit/*.test.js`
   covers the scripts (e.g. `resolve-changed-routes`, `generate-hallucinations`) and
-  repo-weight guards (`image-budget`, `file-size-guard`). `lighthouse-config`
+  repo-weight guards (`image-budget`, `file-size-guard`, and `unreferenced-images`,
+  which fails on any file under `src/assets/images` that no source file names —
+  the whole directory is passthrough-copied, so an unused image still ships). `lighthouse-config`
   guards `lighthouserc.json` itself: every audited URL still resolves to a source
   file (`staticDistDir` serves a missing one as the 404 page and reports healthy
   scores), every URL is asserted on LCP and `uses-responsive-images` and
