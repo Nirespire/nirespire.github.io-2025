@@ -31,3 +31,22 @@ test.describe('Tag cloud page', () => {
     expect(fontSizePx).toBeLessThanOrEqual(maxSizePx + 2);
   });
 });
+
+test.describe('Tag detail page', () => {
+  // The breadcrumbs macro used Nunjucks' `slice` filter (which splits a list
+  // into columns) as an array slice, so every intermediate crumb rendered
+  // href="//" — a protocol-relative URL to no host. /blog/ was special-cased,
+  // which hid it; the "Tags" crumb on every tag page was broken.
+  test('breadcrumb links back to the tag index', async ({ page }) => {
+    await page.goto('/tags');
+    await page.locator('#tagCloud').getByRole('link', { name: 'ai', exact: true }).click();
+    await expect(page).toHaveURL(/\/tags\/ai\/$/);
+
+    const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(crumbs.getByRole('link', { name: 'Tags' })).toHaveAttribute('href', '/tags/');
+
+    await crumbs.getByRole('link', { name: 'Tags' }).click();
+    await expect(page).toHaveURL(/\/tags\/$/);
+    await expect(page.locator('#tagCloud')).toBeVisible();
+  });
+});
