@@ -3,7 +3,6 @@
 // Pure, unit-testable Eleventy filter implementations. Registered in
 // `.eleventy.js`; kept here so their logic can be exercised directly in
 // `tests/unit/eleventy-filters.test.js` instead of only through a full build.
-const { DateTime } = require('luxon');
 
 // Count whitespace-separated words. Guards non-strings and, unlike a bare
 // `''.split(/\s+/)` (which returns `['']`), reports an empty/blank string as
@@ -22,20 +21,79 @@ function readingTime(wordCount) {
   return Math.ceil(wordCount / wordsPerMinute);
 }
 
-// Format an ISO string or JS Date with Luxon. `DateTime.fromISO`/`fromJSDate`
-// never throw on bad input — they yield an *invalid* DateTime whose
-// `.toFormat()` renders the literal "Invalid DateTime". Check `.isValid`
-// explicitly and fall back to the original value instead of leaking that
-// placeholder into the page.
+// Month names come from Intl rather than a hard-coded table, in UTC so a
+// build's output never depends on the machine's time zone.
+const MONTH_LONG = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' });
+const MONTH_SHORT = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
+
+// Strict ISO 8601 (date, optional time, optional offset), as luxon's
+// `fromISO` accepted. `Date.parse` alone is far looser — it would happily
+// read "December 5, 2025" — so the shape is checked first.
+const ISO_DATE =
+  /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
+
+function parseIsoDate(str) {
+  const match = ISO_DATE.exec(str);
+  if (!match) return null;
+  const [, year, month, day, hour, , , offset] = match;
+  // A bare date or a time without an offset is read as UTC: the same wall
+  // clock luxon produced on the UTC CI runners, but no longer dependent on
+  // the local zone of whoever runs the build.
+  const date = new Date(hour !== undefined && !offset ? `${str}Z` : str);
+  if (Number.isNaN(date.getTime())) return null;
+  // Reject calendar overflow (2025-02-30) rather than rolling it into March.
+  if (
+    !offset &&
+    (date.getUTCFullYear() !== Number(year) ||
+      date.getUTCMonth() + 1 !== Number(month) ||
+      date.getUTCDate() !== Number(day))
+  ) {
+    return null;
+  }
+  return date;
+}
+
+const pad = (n, width = 2) => String(n).padStart(width, '0');
+
+// The luxon-style tokens the templates use. Longest first, so `MMMM` wins over
+// `MM` and `yyyy` over `yy`.
+const TOKENS = {
+  yyyy: (d) => pad(d.getUTCFullYear(), 4),
+  MMMM: (d) => MONTH_LONG.format(d),
+  LLLL: (d) => MONTH_LONG.format(d),
+  MMM: (d) => MONTH_SHORT.format(d),
+  LLL: (d) => MONTH_SHORT.format(d),
+  MM: (d) => pad(d.getUTCMonth() + 1),
+  dd: (d) => pad(d.getUTCDate()),
+  HH: (d) => pad(d.getUTCHours()),
+  mm: (d) => pad(d.getUTCMinutes()),
+  ss: (d) => pad(d.getUTCSeconds()),
+  M: (d) => String(d.getUTCMonth() + 1),
+  d: (d) => String(d.getUTCDate()),
+};
+const TOKEN_PATTERN = new RegExp(`'([^']*)'|${Object.keys(TOKENS).join('|')}`, 'g');
+
+// Format an ISO string or JS Date with a luxon-style pattern
+// ("MMMM d, yyyy", "yyyy-MM-dd", "yyyy-MM-dd'T'HH:mm:ss'Z'"); text in single
+// quotes is literal. Always in UTC — Eleventy reads front-matter dates as UTC
+// midnight. Bad input falls back to the original value rather than leaking a
+// placeholder such as luxon's "Invalid DateTime" into the page.
 function formatDate(dateObj, format = 'LLL d, yyyy') {
   if (!dateObj) {
     return '';
   }
-  const dt =
+  const date =
     typeof dateObj === 'string'
-      ? DateTime.fromISO(dateObj)
-      : DateTime.fromJSDate(dateObj, { zone: 'utc' });
-  return dt.isValid ? dt.toFormat(format) : String(dateObj);
+      ? parseIsoDate(dateObj)
+      : dateObj instanceof Date && !Number.isNaN(dateObj.getTime())
+        ? dateObj
+        : null;
+  if (!date) {
+    return String(dateObj);
+  }
+  return format.replace(TOKEN_PATTERN, (token, literal) =>
+    literal !== undefined ? literal : TOKENS[token](date)
+  );
 }
 
 // Split a string, guarding non-string input to an empty array.
