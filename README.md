@@ -98,16 +98,32 @@ stack. The commands are in [`CLAUDE.md`](./CLAUDE.md#stacked-pull-requests).
 Two repository settings keep this working, both under **Settings → General → Pull
 Requests**: **"Allow squash merging" off** (squashing a parent rewrites its commits
 and orphans every branch above it) and **"Automatically delete head branches" on**
-(so GitHub auto-retargets a child PR's base when its parent merges).
+(so GitHub auto-retargets a child PR's base when its parent merges). The
+[branch ruleset](#branch-ruleset) also allows only merge commits into `main`, so a
+squash is refused there even if the setting drifts.
 
 ## Dependabot auto-merge
 
 Minor and patch Dependabot PRs are approved automatically and queued to merge
 once the checks pass (`.github/workflows/dependabot-automerge.yml`). Queuing them
-needs **Settings → General → Pull Requests → "Allow auto-merge"** on, plus a
-branch protection rule on `main` requiring the PR checks — GitHub rejects
-auto-merge without both. With either missing the workflow logs a warning instead
-of failing, and the PRs wait for a manual merge.
+needs **Settings → General → Pull Requests → "Allow auto-merge"** on, plus the
+[branch ruleset](#branch-ruleset), which makes the PR checks required. Without
+required checks a PR is already "clean" when it opens, so auto-merge merges it
+at once, before CI has run. With auto-merge off the workflow logs a warning
+instead of failing, and the PRs wait for a manual merge.
+
+## Branch ruleset
+
+`main`'s ruleset lives in [`.github/rulesets/main.json`](./.github/rulesets/main.json)
+so it is reviewed like code. It requires a pull request (merge commits only), the
+PR checks (`test`, `lighthouse` and both CodeQL `analyze` jobs), and blocks
+deletion and force-pushes. The GitHub Actions app may bypass it, so the content-sync
+workflows can keep pushing data commits to `main`.
+
+GitHub does not read the file; a person applies it. In **Settings → Rules →
+Rulesets**, delete the existing "Main" ruleset (it only blocks deletion and
+force-pushes), then **New ruleset → Import a ruleset** and pick the file. Re-import
+it whenever the file changes.
 
 ## Working in this repo
 
