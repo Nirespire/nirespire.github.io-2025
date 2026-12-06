@@ -307,6 +307,11 @@ Every CI `npx playwright install` (its `--with-deps` runs apt) is wrapped in
 timeout cancelled a main deploy; composite steps cannot take `timeout-minutes`.
 Guarded by `tests/unit/workflow-install-timeouts.test.js`.
 
+`main`'s branch ruleset is code: `.github/rulesets/main.json` (applied by a person,
+see the [README](./README.md#branch-ruleset)). Renaming a PR job means updating its
+required check there — `tests/unit/ruleset.test.js` fails on a required check no
+`pull_request` job emits.
+
 The PR workflows carry **no `branches:` filter**, deliberately — every level of a
 stacked PR runs the same gates, not just the one based on `main`.
 
