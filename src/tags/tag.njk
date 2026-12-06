@@ -3,6 +3,10 @@ pagination:
   data: collections
   size: 1
   alias: tagName
+  # Without this only the first page of a paginated template joins
+  # collections, so collections.all (and therefore sitemap.xml) listed one
+  # tag page out of every tag the site has.
+  addAllPagesToCollections: true
   filter:
     - all
     - nav
