@@ -49,9 +49,46 @@ html.light {
   --color-code-bg-rgb: 243, 244, 246;
 }
 
-/* Tailwind Imports */
-@import 'tailwindcss';
-@config "../../../tailwind.config.js";
+/* Tailwind Imports
+ *
+ * `source(none)` turns off Tailwind's automatic source detection, which scans
+ * every non-ignored file in the repository — CLAUDE.md, tests, scripts, docs —
+ * and so shipped utilities (`table`, `sticky`, `blur`, ...) that only appear in
+ * prose, and let a documentation edit change production CSS. Only the site's
+ * own sources are scanned instead: templates, content, and the client JS that
+ * toggles classes at runtime. Paths are relative to this file (src/assets/css).
+ */
+@import 'tailwindcss' source(none);
+@source '../../**/*.{html,njk,md,js}';
+@plugin '@tailwindcss/typography';
+
+/* Theme tokens. Each utility color (`text-accent`, `bg-bg-main`, ...) resolves
+ * to the CSS custom property the theme switcher flips, so the palettes live in
+ * :root / html.light above, not here. `inline` makes each utility reference the
+ * variable directly (`.text-accent { color: var(--color-accent) }`). Tailwind
+ * also echoes the same-named tokens into its `theme` layer; those layered
+ * copies always lose to the unlayered :root / html.light values above. */
+@theme inline {
+  --color-primary: var(--color-bg-main);
+  --color-accent: var(--color-accent);
+  --color-text-main: var(--color-text-main);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-bg-main: var(--color-bg-main);
+  --color-bg-interactive-strong: var(--color-bg-interactive-strong);
+  --color-text-interactive-strong: var(--color-text-interactive-strong);
+  --color-bg-interactive-soft: var(--color-bg-interactive-soft);
+  --color-link: var(--color-link-text);
+  --color-link-hover: var(--color-link-hover-text);
+  --color-selection-bg: var(--color-selection-bg);
+  --color-selection-text: var(--color-selection-text);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-code-bg: var(--color-code-bg);
+  --color-code-text: var(--color-code-text);
+}
+
+@theme {
+  --font-sans: 'Nebula Sans', ui-sans-serif, system-ui;
+}
 
 /*
  * Theme-aware prose. The base `prose` utility ships the light-background
