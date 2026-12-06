@@ -97,14 +97,10 @@ body {
   -webkit-font-smoothing: antialiased; /* Smoother fonts */
   -moz-osx-font-smoothing: grayscale; /* Smoother fonts */
 
-  /* Applying original gradient: primary (#2D2D2D) to gray-900 (#111827) */
-  /* For dark theme, this means var(--color-bg-main) to var(--color-bg-interactive-strong) is not quite right.
-     Let's use the actual color values for the gradient for now to maintain visual fidelity.
-     This specific gradient might need a more complex solution if it needs to change with themes.
-     Given the task is to ensure IDENTICAL appearance, hardcoding this gradient for dark mode is safer.
-     The prompt says: "The initial state should look identical to the current dark theme."
-     The background-color above will be overridden by this gradient.
-  */
+  /* The gradient paints over background-color. Its far end is a fixed hex
+     (gray-900 here, gray-200 in the light theme below) rather than a token:
+     no palette token holds it. tests/unit/theme-contrast.test.js reads both
+     ends, so text must stay readable across the whole gradient. */
   background-image: linear-gradient(
     to bottom right,
     var(--color-bg-main),
@@ -113,13 +109,11 @@ body {
 }
 
 html.light body {
-  /* Light theme gradient or solid color can be defined here if needed */
-  /* For now, light theme will use its --color-bg-main solid color */
   background-image: linear-gradient(
     to bottom right,
     var(--color-bg-main),
     #e5e7eb
-  ); /* Example: light gray gradient */
+  ); /* #e5e7eb is gray-200 */
 }
 
 /* Animated node-graph background canvas */
@@ -144,21 +138,17 @@ html.light body {
   color: var(--color-selection-text);
 }
 
-/* Custom Styles from original styles.css, adapted for CSS Variables */
+/* Global link defaults. Component rules (nav a, article a, .prose a, ...)
+   are more specific and override them. */
 a {
-  /* Default link styling is handled by Tailwind classes in base.njk now using 'link' and 'link-hover' */
-  /* This global 'a' style might override specific component styles if not careful. */
-  /* The original 'a' style here was:
-     @apply text-accent font-bold hover:text-primary-blue text-lg;
-     text-shadow: 1px 1px 2px theme('colors.black/30');
-     This is quite specific for a global tag. I will keep it but use variables.
-  */
-  @apply text-accent font-bold text-lg;
-  color: var(--color-accent); /* Ensures it uses the variable */
+  @apply font-bold text-lg;
+  color: var(--color-link-text);
+  text-decoration: none;
 }
 
 a:hover {
-  color: var(--color-selection-bg); /* Was primary-blue, now selection-bg for consistency */
+  color: var(--color-link-hover-text);
+  text-decoration: underline;
 }
 
 #searchInput {
@@ -263,12 +253,6 @@ article a:hover {
   @apply font-bold;
 }
 
-.prose a {
-  /* Prose links inherit from article a or global a styles */
-  /* Ensure prose links are clearly distinguishable if not covered by article a */
-  /* Default styling from 'article a' (accent color) should apply and is good. */
-}
-
 .prose strong {
   color: var(--color-text-main); /* Ensure strong text is clearly visible */
 }
@@ -334,61 +318,6 @@ article a:hover {
 .social-share-link:hover {
   color: var(--color-selection-bg) !important;
 }
-
-/* Ensure that Tailwind classes for colors take precedence or are not overridden
-   by less specific selectors like 'a' if those classes are using the new variables.
-   The nav links in base.njk use 'text-link' and 'hover:text-link-hover'.
-   The global 'a' style might interfere.
-   Let's remove the global 'a' and 'a:hover' color definitions here,
-   as specific components (nav, article) have their own link styling,
-   and Tailwind utility classes should handle the rest.
-   The text-shadow can be a utility class if needed.
-*/
-
-/* Removing global 'a' color overrides to prefer utility classes and component-specific styles */
-/*
-a {
-  color: var(--color-accent);
-}
-a:hover {
-    color: var(--color-selection-bg);
-}
-*/
-/* Text shadow as a utility or apply where needed */
-.text-shadow {
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-/* Add back the general link styling from the original tailwind.css if it's meant to be global,
-   but ensure it uses variables. The base.njk already handles its own nav links.
-   The previous tailwind.css had:
-    a { color: theme('colors.link'); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-   This is less specific than the styles.css 'a' styling so it should be fine.
-   It's better to define this globally using variables.
-*/
-a {
-  color: var(--color-link-text); /* Default link color */
-  text-decoration: none;
-}
-a:hover {
-  color: var(--color-link-hover-text); /* Default link hover color */
-  text-decoration: underline;
-}
-
-/* The more specific link styles in 'nav a', 'article a', '.prose a' will override these defaults. */
-
-/* Final check on body gradient for dark theme:
-   Original: from-primary (#2D2D2D) to-gray-900 (#111827)
-   My definition: background-image: linear-gradient(to bottom right, var(--color-bg-main), #111827);
-   This seems correct for maintaining the dark theme's specific gradient.
-*/
-
-/* For light theme body gradient:
-   html.light body { background-image: linear-gradient(to bottom right, var(--color-bg-main), #e5e7eb); }
-   This uses light theme's bg-main (white) and gray-200 (#e5e7eb) which is --color-bg-interactive-strong for light theme.
-   This should provide a similar subtle gradient for the light theme.
-*/
 
 /* Scroll to Top Button Styles */
 #scrollToTopBtn {
