@@ -1,0 +1,177 @@
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Contract tests over the built site. They read _site/ straight from disk, so
+// they cover every page the build emits — not the handful of routes the
+// browser specs visit — and they need no browser: they run under one project
+// only. The E2E web server builds _site/ before any test starts (`npm run dev`
+// locally; under CI, `verify` has just built it).
+//
+// The checks are plain string/regex reads of the generated markup, which is
+// enough for these structural facts and keeps the suite at well under a
+// second. Each one guards a class of defect no other gate catches:
+// html-validate checks well-formedness, axe checks a curated list of pages, and
+// neither counts headings, resolves links or compares the CSP with what a page
+// actually loads.
+
+const SITE = path.join(process.cwd(), '_site');
+const ORIGIN = 'https://sanjaynair.me';
+
+interface Page {
+  file: string;
+  url: string;
+  html: string;
+}
+
+function walk(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
+}
+
+function loadPages(): Page[] {
+  return (
+    walk(SITE)
+      // The wedding archive is frozen, vendored markup served as-is.
+      .filter((file) => file.endsWith('.html') && !file.startsWith(path.join(SITE, 'archive')))
+      .map((file) => {
+        const rel = path.relative(SITE, file).split(path.sep).join('/');
+        const url = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
+        return { file: rel, url, html: fs.readFileSync(file, 'utf8') };
+      })
+  );
+}
+
+// Resolve a site-relative path the way GitHub Pages does: the file itself, or
+// a directory's index.html.
+function resolves(urlPath: string): boolean {
+  const decoded = decodeURIComponent(urlPath);
+  const target = path.join(SITE, decoded);
+  if (!target.startsWith(SITE)) return false;
+  if (fs.existsSync(target) && fs.statSync(target).isFile()) return true;
+  return fs.existsSync(path.join(target, 'index.html'));
+}
+
+function attr(tag: string, name: string): string | undefined {
+  const match = new RegExp(`\\s${name}="([^"]*)"`).exec(tag);
+  return match?.[1];
+}
+
+function tags(html: string, name: string): string[] {
+  return html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? [];
+}
+
+test.describe('Built site contract', () => {
+  test.skip(
+    ({ browserName }) => browserName !== 'chromium',
+    'reads _site/ from disk; the result does not depend on the browser'
+  );
+
+  let pages: Page[] = [];
+  test.beforeAll(() => {
+    pages = loadPages();
+  });
+
+  test('the build emitted the pages these checks read', () => {
+    // Guards the guard: an empty or missing _site/ would pass every loop below.
+    expect(pages.length).toBeGreaterThan(50);
+    expect(pages.map((p) => p.url)).toEqual(expect.arrayContaining(['/', '/blog/', '/404.html']));
+  });
+
+  test('every page has exactly one <h1>', () => {
+    for (const { url, html } of pages) {
+      expect(tags(html, 'h1'), `${url} should have exactly one <h1>`).toHaveLength(1);
+    }
+  });
+
+  test('every page has a title, a description and a canonical URL', () => {
+    for (const { url, html } of pages) {
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1].trim();
+      expect(title, `${url} <title>`).toBeTruthy();
+
+      const description = tags(html, 'meta').find((tag) => attr(tag, 'name') === 'description');
+      expect(
+        description && attr(description, 'content')?.trim(),
+        `${url} description`
+      ).toBeTruthy();
+
+      const canonicals = tags(html, 'link').filter((tag) => attr(tag, 'rel') === 'canonical');
+      expect(canonicals, `${url} should have one canonical link`).toHaveLength(1);
+      expect(attr(canonicals[0], 'href'), `${url} canonical`).toBe(new URL(url, ORIGIN).toString());
+    }
+  });
+
+  test('every page embeds JSON-LD that parses and names the page', () => {
+    for (const { url, html } of pages) {
+      const blocks = [
+        ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      ];
+      expect(blocks, `${url} should have one JSON-LD block`).toHaveLength(1);
+      let data: Record<string, unknown> = {};
+      expect(() => (data = JSON.parse(blocks[0][1])), `${url} JSON-LD parses`).not.toThrow();
+      expect(data['@context'], `${url} @context`).toBe('https://schema.org');
+      expect(typeof data['@type'], `${url} @type`).toBe('string');
+      expect(typeof data.name === 'string' && data.name.length > 0, `${url} name`).toBe(true);
+    }
+  });
+
+  test('every <img> has an alt attribute', () => {
+    for (const { url, html } of pages) {
+      for (const img of tags(html, 'img')) {
+        expect(attr(img, 'alt'), `${url}: ${img}`).not.toBeUndefined();
+      }
+    }
+  });
+
+  test('every internal link and asset reference resolves', () => {
+    const missing: string[] = [];
+    for (const { url, html } of pages) {
+      const refs = [
+        ...[...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((match) => match[1]),
+        ...[...html.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((match) =>
+          match[1].split(',').map((candidate) => candidate.trim().split(/\s+/)[0])
+        ),
+      ];
+      for (const ref of refs) {
+        // Site-relative only: absolute URLs are external, `//` is
+        // protocol-relative, and fragments/mailto/data need no file.
+        if (!ref.startsWith('/') || ref.startsWith('//')) continue;
+        const urlPath = new URL(ref, ORIGIN).pathname;
+        if (!resolves(urlPath)) missing.push(`${url} -> ${ref}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  test('the CSP allows every external script and frame a page loads', () => {
+    for (const { url, html } of pages) {
+      const csp = tags(html, 'meta').find(
+        (tag) => attr(tag, 'http-equiv') === 'Content-Security-Policy'
+      );
+      expect(csp, `${url} has a CSP`).toBeTruthy();
+      const directives = new Map(
+        (attr(csp as string, 'content') ?? '')
+          .split(';')
+          .map((directive) => directive.trim().split(/\s+/))
+          .filter((parts) => parts[0])
+          .map(([name, ...sources]) => [name, sources])
+      );
+      const checks: [string, string][] = [
+        ['script', 'script-src'],
+        ['iframe', 'frame-src'],
+      ];
+      for (const [element, directive] of checks) {
+        for (const tag of tags(html, element)) {
+          const src = attr(tag, 'src');
+          if (!src || !/^https?:\/\//.test(src)) continue;
+          const { origin } = new URL(src);
+          expect(directives.get(directive), `${url}: ${directive} must allow ${origin}`).toContain(
+            origin
+          );
+        }
+      }
+    }
+  });
+});
