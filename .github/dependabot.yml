@@ -2,9 +2,20 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+    # Weekly, not daily: a daily schedule opened up to 18 update PRs in a
+    # single week, each one a full CI run, an auto-merge and a Pages deploy.
+    # Security updates are unaffected — they ignore both the schedule and the
+    # cooldown and still arrive as soon as an advisory is published.
     schedule:
-      interval: "daily"
-    # Collapse the daily churn into two PRs instead of one-per-package: the
+      interval: "weekly"
+    # Hold a freshly published release back before proposing it, so a
+    # compromised or yanked version has time to be caught upstream first
+    # (supply-chain hygiene). Majors wait longer; they need a manual review
+    # anyway (dependabot-automerge only merges minor/patch).
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    # Collapse the churn into two PRs instead of one-per-package: the
     # dependabot-automerge workflow still auto-merges the grouped minor/patch
     # bumps, while a grouped major surfaces as a single review.
     groups:
@@ -21,6 +32,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:
