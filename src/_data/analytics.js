@@ -9,13 +9,8 @@
 // A umami website ID is public by design — it ships in the page HTML — so it is
 // a repository *variable*, not a secret.
 
-// dotenv is a devDependency and only exists to load a local .env; a production
-// install without it must not break the build.
-try {
-  require('dotenv').config();
-} catch (_err) {
-  // No dotenv available — env vars come from the environment itself.
-}
+// A local .env can turn analytics on for a dev build (see CLAUDE.md).
+require('../_lib/load-env').loadEnv();
 
 // Umami Cloud. Override with UMAMI_SRC to point at a self-hosted instance.
 const DEFAULT_SRC = 'https://cloud.umami.is/script.js';

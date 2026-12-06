@@ -2,7 +2,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs').promises;
 const path = require('path');
 const matter = require('gray-matter');
-require('dotenv').config();
+require('../src/_lib/load-env').loadEnv();
 
 // A published hallucination is meant to be 2-3 sentences of absurd prose and
 // nothing else. The CLI can also emit preamble, a "**Summary:**"-style label,
