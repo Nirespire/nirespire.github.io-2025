@@ -23,6 +23,7 @@ export default [
       'scripts/**/*.js',
       'src/_data/**/*.js',
       'src/_lib/**/*.js',
+      'src/**/*.11tydata.js',
       '.eleventy.js',
       'tailwind.config.js',
       'tests/unit/**/*.js',

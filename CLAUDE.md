@@ -41,7 +41,11 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
 (v4, via the `@tailwindcss/cli`). Deployed to GitHub Pages.
 
 - `src/` — source files (templates, content, assets)
-- `src/blog/` — markdown blog posts with YAML front matter
+- `src/blog/` — markdown blog posts with YAML front matter, validated at build time:
+  `blog.11tydata.js` registers `src/_lib/post-schema.js` as Eleventy's
+  `eleventyDataSchema` (title, tags, `layout`, a `date` that matches the filename —
+  js-yaml silently rolls `2018-13-45` over — and a `coverImage` that exists, with
+  `coverImageAlt`). A bad post fails `npm run build` naming the file and fields.
 - `src/_includes/layouts/` — Nunjucks layout templates (`base.njk`, `post.njk`)
 - `src/_includes/components/` — reusable Nunjucks components (`webmentions.njk`)
 - `src/_includes/macros/` — Nunjucks macros: `breadcrumbs`, and `editorial_note`
