@@ -4,7 +4,7 @@ test.describe('Hallucinations page', () => {
   test('renders post links that resolve to real blog posts', async ({ page }) => {
     await page.goto('/hallucination/');
 
-    const links = page.locator('.space-y-8 a');
+    const links = page.getByRole('article').getByRole('heading').getByRole('link');
     const count = await links.count();
     expect(count).toBeGreaterThan(0);
 
@@ -20,7 +20,7 @@ test.describe('Hallucinations page', () => {
   test('post links are derived from filenames, not title slugs', async ({ page }) => {
     await page.goto('/hallucination/');
 
-    const links = page.locator('.space-y-8 a');
+    const links = page.getByRole('article').getByRole('heading').getByRole('link');
     const hrefs: string[] = await links.evaluateAll((els) =>
       els.map((el) => new URL((el as HTMLAnchorElement).href).pathname)
     );

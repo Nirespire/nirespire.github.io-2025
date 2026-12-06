@@ -38,13 +38,14 @@ test.describe('Reads page', () => {
     await expect(title).toBeVisible();
 
     // Date should be present and in correct format
-    const date = firstArticle.locator('p.text-sm', { hasText: 'Read on' });
+    const date = firstArticle.locator('p').filter({ has: page.locator('time') });
     await expect(date).toBeVisible();
     const dateText = await date.textContent();
     expect(dateText).toMatch(/Read on [A-Z][a-z]+ \d{1,2}, \d{4}/);
+    await expect(date.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
 
     // Article should have either excerpt or link
-    const excerpt = firstArticle.locator('p.text-text-main');
+    const excerpt = firstArticle.getByRole('blockquote');
     const readMoreLink = firstArticle.getByRole('link', { name: 'Read more →' });
 
     if (await excerpt.isVisible()) {
@@ -64,9 +65,8 @@ test.describe('Reads page', () => {
     if ((await notes.count()) > 0) {
       const firstNote = notes.first();
       await expect(firstNote.getByText('My note')).toBeVisible();
-      const body = firstNote.locator('div.text-text-main');
-      await expect(body).toBeVisible();
-      expect((await body.textContent())?.trim()).not.toBe('');
+      const body = (await firstNote.innerText()).replace('My note', '');
+      expect(body.trim()).not.toBe('');
     }
   });
 });

@@ -36,7 +36,7 @@ test.describe('Home page', () => {
     // Verify post content
     const article = page.locator('article').first();
     await expect(article.getByRole('heading', { level: 2 }).getByRole('link')).toBeVisible();
-    await expect(article.locator('p.text-sm.text-text-secondary')).toBeVisible();
+    await expect(article.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
 
     // Check post link works
     const postLink = article.getByRole('heading').getByRole('link');
