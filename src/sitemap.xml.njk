@@ -8,7 +8,14 @@ eleventyExcludeFromCollections: true
   {% set absoluteUrl %}{{ page.url | absoluteUrl("https://sanjaynair.me") }}{% endset %}
   <url>
     <loc>{{ absoluteUrl }}</loc>
+    {#- Only a front-matter `date` is a real modification date. Without one,
+        Eleventy falls back to the file's creation time, which in CI is the
+        checkout time: every deploy re-stamped those pages as just modified.
+        An omitted <lastmod> is valid; a wrong one teaches crawlers to
+        ignore it. #}
+    {%- if page.data.date %}
     <lastmod>{{ page.date | date("yyyy-MM-dd") }}</lastmod>
+    {%- endif %}
     <changefreq>{% if page.url === "/" %}daily{% else %}monthly{% endif %}</changefreq>
     <priority>{% if page.url === "/" %}1.0{% else %}0.8{% endif %}</priority>
   </url>

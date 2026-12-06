@@ -2,7 +2,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const matter = require('gray-matter');
 const Anthropic = require('@anthropic-ai/sdk');
-require('dotenv').config();
+require('../src/_lib/load-env').loadEnv();
 
 // One Messages API call per post. This used to shell out to the Claude Code
 // CLI, which ran as a full coding agent in the repository root and loaded

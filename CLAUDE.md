@@ -57,7 +57,10 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
   `| jsonString | safe` for every value inside it — the filter also escapes
   `< > &` as `\uXXXX`, so a value can neither break the JSON nor close the
   `<script>` early.
-- `src/assets/css/styles.css` — source CSS
+- `src/assets/css/styles.css` — source CSS and the whole Tailwind config (CSS-first:
+  `@theme inline` tokens, `@plugin`, and `source(none)` + an explicit `@source` for
+  `src/**/*.{html,njk,md,js}`, so prose in docs/tests can never add utilities to
+  the shipped stylesheet — a class used anywhere else is not generated)
 - `src/assets/js/` — client-side JS: `theme-switcher.js`, `node-graph.js`, `llm-copy.js`, `scroll-to-top.js`, `dev-console.js`, `analytics.js`
 - `scripts/` — Node scripts for GitHub Actions: `fetch-raindrop`, `send-webmentions`, `fetch-webmentions`, `generate-hallucinations`, `capture-previews`, `preview-routes`, `resolve-changed-routes`, `install-git-hooks`, plus `compress-images` / `image-budgets` (image size budgets shared with the unit tests)
 - `tests/` — Playwright E2E specs (`*.spec.ts`, type-checked via `tsconfig.json` — Playwright
@@ -65,7 +68,6 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
 - `static/` — passthrough-copied to the site root; holds the `CNAME` for the custom domain
 - `archive/` — frozen legacy pages served as-is (e.g. `archive/wedding/`)
 - `.eleventy.js` — 11ty config (filters, collections, passthrough copy)
-- `tailwind.config.js` — Tailwind theme with CSS variable-based colors
 - `_site/` — generated output (gitignored)
 
 ## Key Features
@@ -162,7 +164,7 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
 - **Node 22** required (`.nvmrc` pins the CI version; `package.json` engines
   `^22.22.0`, the floor `html-validate` supports — raise both together when a
   dependency's `engines` outgrows them, rather than living with `EBADENGINE`)
-- Theme colors use CSS custom properties (`--color-bg-main`, `--color-accent`, etc.) mapped through `tailwind.config.js`
+- Theme colors use CSS custom properties (`--color-bg-main`, `--color-accent`, etc.) mapped to utilities by the `@theme inline` block in `styles.css`
 - Light/dark theme switching handled by `src/assets/js/theme-switcher.js`
 - **Keep the repo small** — image weight budgets (`scripts/image-budgets.js`)
   cover **both** `src/assets/images` and the wedding archive `archive/wedding/img`;

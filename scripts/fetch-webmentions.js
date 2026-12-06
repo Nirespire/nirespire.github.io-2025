@@ -1,6 +1,6 @@
 // scripts/fetch-webmentions.js
 
-require('dotenv').config();
+require('../src/_lib/load-env').loadEnv();
 const fs = require('fs').promises;
 const path = require('path');
 

@@ -53,6 +53,33 @@ test('formatDate falls back to the raw value instead of leaking "Invalid DateTim
   assert.strictEqual(formatDate('not-a-date', 'yyyy-MM-dd'), 'not-a-date');
 });
 
+// formatDate replaced luxon with Intl; these pin every pattern the templates
+// use to the output luxon produced for them.
+test('formatDate renders each template pattern', () => {
+  const date = new Date('2024-03-05T07:08:09Z');
+  assert.strictEqual(formatDate(date, 'MMMM d, yyyy'), 'March 5, 2024');
+  assert.strictEqual(formatDate(date, 'yyyy-MM-dd'), '2024-03-05');
+  assert.strictEqual(formatDate(date, "yyyy-MM-dd'T'HH:mm:ss'Z'"), '2024-03-05T07:08:09Z');
+  assert.strictEqual(formatDate(date), 'Mar 5, 2024');
+});
+
+test('formatDate reads ISO strings, with or without a time or offset, in UTC', () => {
+  assert.strictEqual(formatDate('2026-12-05T14:18:23.305Z', 'MMMM d, yyyy'), 'December 5, 2026');
+  assert.strictEqual(formatDate('2025-06-01T10:00:00', 'HH:mm'), '10:00');
+  assert.strictEqual(
+    formatDate('2025-06-01T23:30:00-04:00', 'yyyy-MM-dd HH:mm'),
+    '2025-06-02 03:30'
+  );
+  assert.strictEqual(formatDate('2024-02-29', 'MMMM d'), 'February 29');
+});
+
+test('formatDate rejects non-ISO and impossible dates like luxon did', () => {
+  for (const input of ['December 5, 2025', '2025-1-5', '2025-02-30', '2025-13-01']) {
+    assert.strictEqual(formatDate(input, 'yyyy-MM-dd'), input);
+  }
+  assert.strictEqual(formatDate(new Date('invalid'), 'yyyy-MM-dd'), 'Invalid Date');
+});
+
 test('split guards non-string input to an empty array', () => {
   assert.deepStrictEqual(split('a,b,c', ','), ['a', 'b', 'c']);
   assert.deepStrictEqual(split(undefined, ','), []);
