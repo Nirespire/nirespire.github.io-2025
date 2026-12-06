@@ -19,12 +19,12 @@ title: All Reads
             </a>
           </h2>
           <p class="text-sm text-text-secondary mb-4">
-            Read on {{ article.dateAdded | date("MMMM d, yyyy") }}
+            Read on <time datetime="{{ article.dateAdded | date('yyyy-MM-dd') }}">{{ article.dateAdded | date("MMMM d, yyyy") }}</time>
           </p>
           {% if article.excerpt %}
-            <p class="text-text-main mb-4">
+            <blockquote cite="{{ article.url }}" class="text-text-main mb-4">
               {{ article.excerpt }}
-            </p>
+            </blockquote>
           {% endif %}
           {% if article.note %}
             <div class="read-note mt-2 mb-4 pl-4 border-l-2 border-accent">

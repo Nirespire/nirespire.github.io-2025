@@ -26,7 +26,7 @@ eleventyComputed:
         <a href="{{ post.url }}">{{ post.data.title }}</a>
       </h2>
       <p class="text-sm text-text-secondary mb-2">
-        {{ post.date | date("MMMM d, yyyy") }}
+        <time datetime="{{ post.date | date('yyyy-MM-dd') }}">{{ post.date | date("MMMM d, yyyy") }}</time>
         {% if post.data.readingTime %} • {{ post.data.readingTime }}{% endif %}
       </p>
       {% if post.data.coverImage %}

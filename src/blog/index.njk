@@ -31,7 +31,7 @@ layout: layouts/base.njk
         <p class="text-text-secondary text-lg mb-2">{{ post.data.subtitle }}</p>
       {% endif %}
       <p class="text-sm text-text-secondary mb-1">
-        {{ post.date | date("MMMM d, yyyy") }} • {{ post.templateContent | striptags | wordcount | readingTime }} min read
+        <time datetime="{{ post.date | date('yyyy-MM-dd') }}">{{ post.date | date("MMMM d, yyyy") }}</time> • {{ post.templateContent | striptags | wordcount | readingTime }} min read
       </p>
       <p class="text-sm text-accent mb-2">
         Tags:
