@@ -183,7 +183,10 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
   every main page and fails on any `serious` or `critical` WCAG 2.1 A/AA violation.
   Every page is scanned in **both themes** (`test.use({ colorScheme })`, which
   `theme-switcher.js` follows when no choice is stored) plus a blog post and a
-  tag detail page, each resolved from a listing rather than hardcoded. One theme
+  tag detail page, each resolved from a listing rather than hardcoded.
+  `tests/a11y-all-routes.spec.ts` adds every route (sitemap + tag cloud + 404), both
+  themes, Chromium only, in 8 shards per theme (~50 s on 4 workers), with giscus
+  blocked — its iframe placeholder fails contrast depending on load timing. One theme
   proves nothing about the other: the palettes invert, so a color can clear AA
   against one background and fail against the other. Know axe's blind spot here:
   `body` carries a `linear-gradient`, and axe files `color-contrast` as
