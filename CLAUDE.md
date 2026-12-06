@@ -185,8 +185,11 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
   `body` carries a `linear-gradient`, and axe files `color-contrast` as
   **`incomplete`**, not a violation, whenever it cannot resolve a flat background
   — on a post page it evaluates 6 of ~80 nodes. The suite only inspects
-  `violations`, so contrast regressions pass it; `tests/unit/theme-tokens.test.js`
-  is what actually guards them (below).
+  `violations`, so contrast regressions pass it. Two unit tests guard contrast
+  instead: `theme-tokens` (below) keeps templates on the theme tokens, and
+  `theme-contrast` computes WCAG ratios from the `:root` / `html.light` palettes
+  in `styles.css` — every text token must reach 4.5:1 on every surface token and
+  both ends of the body gradient, in both themes.
 - **HTML validity** — `npm run lint:html` runs `html-validate` over the built
   `_site/**/*.html` (config in `.htmlvalidate.json`, `_site/archive/**` skipped
   via `.htmlvalidateignore` like the other vendored-archive exclusions). It runs
