@@ -5,17 +5,22 @@ const path = require('node:path');
 
 const repoRoot = path.join(__dirname, '..', '..');
 const dir = path.join(repoRoot, '.github', 'workflows');
-const claudeMd = fs.readFileSync(path.join(repoRoot, 'CLAUDE.md'), 'utf8');
+const workflowDocs = fs.readFileSync(
+  path.join(repoRoot, '.claude', 'rules', 'workflows.md'),
+  'utf8'
+);
 
-// CLAUDE.md "owns the mechanics", workflows included. claude.yml — an agent
+// The agent docs "own the mechanics", workflows included. claude.yml — an agent
 // holding `id-token: write` and an OAuth secret — went undocumented for two
-// months (#475). Every workflow must be named in CLAUDE.md so a contributor
-// changing triggers or permissions knows it exists and what it must keep.
+// months (#475). Every workflow must be named in .claude/rules/workflows.md,
+// which loads whenever a file under .github/ is read or edited, so a
+// contributor changing triggers or permissions knows it exists and what it
+// must keep.
 for (const file of fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))) {
-  test(`${file} is documented in CLAUDE.md`, () => {
+  test(`${file} is documented in .claude/rules/workflows.md`, () => {
     assert.ok(
-      claudeMd.includes(`.github/workflows/${file}`),
-      `${file} is missing from the CI / Automation → Workflows list in CLAUDE.md`
+      workflowDocs.includes(`.github/workflows/${file}`),
+      `${file} is missing from the Workflows list in .claude/rules/workflows.md`
     );
   });
 }

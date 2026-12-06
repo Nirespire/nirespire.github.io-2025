@@ -4,12 +4,13 @@
 // tracker out of local dev, Playwright E2E runs, Lighthouse runs and PR preview
 // screenshots without any dev/prod branching in the build. Production turns it
 // on by setting the GitHub repository variable of the same name (see
-// .github/workflows/deploy.yml and the README "Umami Analytics" section).
+// .github/workflows/deploy.yml and the README "Configuration" section).
 //
 // A umami website ID is public by design — it ships in the page HTML — so it is
 // a repository *variable*, not a secret.
 
-// A local .env can turn analytics on for a dev build (see CLAUDE.md).
+// A local .env can turn analytics on for a dev build (see
+// .claude/rules/content-sync.md).
 require('../_lib/load-env').loadEnv();
 
 // Umami Cloud. Override with UMAMI_SRC to point at a self-hosted instance.

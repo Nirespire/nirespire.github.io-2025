@@ -8,7 +8,7 @@ const sharp = require('sharp');
 // runs it through the responsive-image transform. `sharpOptions: { animated:
 // true }` in .eleventy.js is what preserves every frame — this guards that
 // config actually produces multi-frame output for the one animated source in
-// the repo (see CLAUDE.md's "Responsive images" section and
+// the repo (see "Images" in .claude/rules/templates.md and
 // scripts/image-budgets.js's `.gif` budget comment). Nothing else in
 // test:unit asserts frame count survives the transform, which is why this
 // regression landed silently.
