@@ -93,7 +93,8 @@ level 2 off level 1 and open its PR against level 1's branch, so each PR's diff
 shows only its own increment. Independent changes still get their own branch off
 `main` — stacking is only for genuine dependencies. No extra tooling is needed;
 `npm install` enables `rebase.updateRefs` so one rebase moves every branch in the
-stack. The commands are in [`CLAUDE.md`](./CLAUDE.md#stacked-pull-requests).
+stack. The commands are in the
+[`stacked-pr` skill](./.claude/skills/stacked-pr/SKILL.md).
 
 Two repository settings keep this working, both under **Settings → General → Pull
 Requests**: **"Allow squash merging" off** (squashing a parent rewrites its commits
@@ -127,7 +128,9 @@ it whenever the file changes.
 
 ## Working in this repo
 
-[`CLAUDE.md`](./CLAUDE.md) is the detailed reference — architecture, features,
-conventions, and workflows — and is kept current for coding agents. The two files
-divide deliberately: mechanics live in `CLAUDE.md`, orientation and human-only
-setup live here. When you add something, document it in one file, not both.
+[`CLAUDE.md`](./CLAUDE.md) is the entry point to the detailed reference —
+architecture, features, conventions and workflows — kept current for coding
+agents. It stays short and points into `.claude/rules/` (guidance scoped to the
+files it is about), `.claude/skills/` (procedures) and `docs/decisions/` (why a
+guard exists). Mechanics live there; orientation and human-only setup live here.
+When you add something, document it in one place, not both.

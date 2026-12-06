@@ -1,0 +1,34 @@
+# 0002 — Lighthouse assertion traps
+
+**Status:** in force. **Guard:** `tests/unit/lighthouse-config.test.js`.
+
+## Context
+
+A performance regression (#371) passed Lighthouse CI although
+`lighthouserc.json` appeared to assert on it. Two properties of the config
+format hid it:
+
+1. **Assert-matrix entries do not combine.** An assertion added to one
+   `assertMatrix` entry and not the other silently exempts the URLs the other
+   entry matches. `/blog/` had no LCP assertion at all.
+2. **Opportunity audits measure time, not bytes.** `maxNumericValue` on an
+   opportunity audit such as `uses-responsive-images` is *estimated
+   millisecond savings*. A byte-sized number there asserts nothing.
+
+Separately, with `staticDistDir` a URL that no longer exists is served as the
+404 page and reports healthy scores, so deleting or renaming a page quietly
+removes its coverage.
+
+## Decision
+
+- Every audited URL is checked by the unit test to resolve to a source file,
+  and tag URLs to a tag some post still carries.
+- Every URL must match a matrix entry that asserts LCP,
+  `uses-responsive-images` and the weight budgets.
+- Actual image weight is gated by `resource-summary:image:size`, not by the
+  opportunity audit.
+
+## Consequences
+
+When editing `lighthouserc.json`, change every matrix entry together, keep
+byte budgets on `resource-summary:*`, and run `npm run test:unit`.
