@@ -35,8 +35,24 @@ jobs:
       # These are repository *variables*, not secrets — a umami website ID is
       # public by design. Unset expands to "" and the build simply omits the
       # tracker, so this is green before the umami account exists.
+      #
+      # The rebuild is the one that ships, so it is compared with the build
+      # `verify` just tested: same files, byte-identical except for exactly what
+      # analytics adds (the umami origin in the CSP and the tracker tag on every
+      # page). Anything else fails the job before upload, so the deployed site
+      # is the tested site.
+      - name: Keep the tested build
+        run: mv _site "$RUNNER_TEMP/tested-site"
+
       - name: Build site
         run: npm run build
+        env:
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          UMAMI_SRC: ${{ vars.UMAMI_SRC }}
+          UMAMI_DOMAINS: ${{ vars.UMAMI_DOMAINS }}
+
+      - name: Check the deploy build is the tested build
+        run: node scripts/compare-builds.js "$RUNNER_TEMP/tested-site" _site
         env:
           UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
           UMAMI_SRC: ${{ vars.UMAMI_SRC }}
