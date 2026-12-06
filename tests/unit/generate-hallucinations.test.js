@@ -12,7 +12,10 @@ const {
   stripLeadingLabel,
   MAX_LENGTH,
   MAX_SENTENCES,
-  CLI_TIMEOUT_MS,
+  requestHallucination,
+  MODEL,
+  OUTPUT_SCHEMA,
+  REQUEST_TIMEOUT_MS,
 } = require('../../scripts/generate-hallucinations.js');
 
 async function writePost(dir, filename, frontmatter, body = 'body text') {
@@ -229,17 +232,35 @@ test('sanitizeHallucination strips a label and returns null for garbage', () => 
   assert.equal(sanitizeHallucination(undefined), null);
 });
 
-// Stand-ins for spawnSync's result shape. A timed-out child has status null
-// and an ETIMEDOUT error, which is what a hung CLI call produces.
-const timedOut = () => ({
-  status: null,
-  stdout: '',
-  stderr: '',
-  error: Object.assign(new Error('spawnSync npx ETIMEDOUT'), { code: 'ETIMEDOUT' }),
+// A stub Messages API client. Each entry in `replies` is either a response
+// object or an Error to reject with; every request is recorded.
+function stubClient(replies) {
+  const requests = [];
+  const client = {
+    beta: {
+      messages: {
+        create: async (body, options) => {
+          requests.push({ body, options });
+          const reply = replies.shift();
+          if (reply instanceof Error) throw reply;
+          return reply;
+        },
+      },
+    },
+  };
+  return { client, requests };
+}
+const reply = (hallucination) => ({
+  stop_reason: 'end_turn',
+  content: [
+    { type: 'thinking', thinking: '' },
+    { type: 'text', text: JSON.stringify({ hallucination }) },
+  ],
 });
-const succeeded = (stdout) => ({ status: 0, stdout, stderr: '' });
+const timedOut = () =>
+  Object.assign(new Error('Request timed out.'), { name: 'APIConnectionTimeoutError' });
 
-// The CLI's own failures are logged by generateHallucination; keep test output clean.
+// The failures are logged by generateHallucination; keep test output clean.
 async function quietly(fn) {
   const original = console.error;
   console.error = () => {};
@@ -250,56 +271,79 @@ async function quietly(fn) {
   }
 }
 
-test('generateHallucination bounds every CLI call with a timeout', async () => {
-  const calls = [];
-  const spawn = (cmd, args, options) => {
-    calls.push(options);
-    return succeeded('Kevin the agent quit to raise goats.');
-  };
+test('requestHallucination sends one schema-constrained request to the pinned model', async () => {
+  const { client, requests } = stubClient([reply('Kevin the agent quit to raise goats.')]);
 
-  const result = await generateHallucination('Post', '', { spawn });
+  const result = await requestHallucination(client, 'Coding with Copilot');
 
   assert.equal(result, 'Kevin the agent quit to raise goats.');
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].timeout, CLI_TIMEOUT_MS);
-  assert.ok(CLI_TIMEOUT_MS > 0);
+  assert.equal(requests.length, 1);
+  const { body, options } = requests[0];
+  assert.equal(body.model, MODEL);
+  assert.match(MODEL, /^claude-[a-z]+-\d/, 'pin an exact model ID, not an alias');
+  assert.deepEqual(body.output_config.format, { type: 'json_schema', schema: OUTPUT_SCHEMA });
+  // The prompt carries the title and nothing about the repository.
+  assert.equal(body.messages.length, 1);
+  assert.match(body.messages[0].content, /"Coding with Copilot"/);
+  assert.doesNotMatch(body.messages[0].content, /src\/|\.json|CLAUDE/);
+  assert.equal(options.timeout, REQUEST_TIMEOUT_MS);
+  assert.ok(REQUEST_TIMEOUT_MS > 0);
 });
 
-test('generateHallucination retries after a timed-out call', async () => {
-  const responses = [timedOut(), succeeded('Databases are actually shy cats.')];
-  const spawn = () => responses.shift();
+test('requestHallucination rejects refusals, truncation and malformed replies', async () => {
+  const { client } = stubClient([
+    { stop_reason: 'refusal', stop_details: { category: 'general_harms' }, content: [] },
+    { stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"hallucin' }] },
+    { stop_reason: 'end_turn', content: [{ type: 'text', text: 'not json' }] },
+    { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"other":"x"}' }] },
+  ]);
 
-  const result = await quietly(() => generateHallucination('Post', '', { spawn }));
+  await assert.rejects(requestHallucination(client, 'Post'), /declined \(general_harms\)/);
+  await assert.rejects(requestHallucination(client, 'Post'), /max_tokens/);
+  await assert.rejects(requestHallucination(client, 'Post'), SyntaxError);
+  await assert.rejects(requestHallucination(client, 'Post'), /output schema/);
+});
+
+test('generateHallucination retries after a failed request', async () => {
+  const { client, requests } = stubClient([timedOut(), reply('Databases are actually shy cats.')]);
+
+  const result = await quietly(() => generateHallucination('Post', '', { client }));
 
   assert.equal(result, 'Databases are actually shy cats.');
-  assert.equal(responses.length, 0);
+  assert.equal(requests.length, 2);
 });
 
-test('generateHallucination falls back to the previous value when every call times out', async () => {
+test('generateHallucination falls back to the previous value when every request fails', async () => {
+  const { client } = stubClient([timedOut(), timedOut()]);
+
   const result = await quietly(() =>
-    generateHallucination('Post', '', { spawn: timedOut, previous: 'The old joke.' })
+    generateHallucination('Post', '', { client, previous: 'The old joke.' })
   );
 
   assert.equal(result, 'The old joke.');
 });
 
 test('generateHallucination throws when nothing usable is produced and there is no fallback', async () => {
-  const spawn = () => ({ status: 1, stdout: '', stderr: 'auth failed' });
+  const { client } = stubClient([
+    new Error('authentication_error'),
+    new Error('authentication_error'),
+  ]);
 
   await assert.rejects(
-    quietly(() => generateHallucination('Post', '', { spawn })),
+    quietly(() => generateHallucination('Post', '', { client })),
     /Could not generate a usable hallucination for "Post"/
   );
 });
 
 test('generateHallucination discards non-conforming output', async () => {
-  const responses = [
-    succeeded('**Tool: bash**\n\nParameters:\n- command: ls'),
-    succeeded('Terraform is a gardening cult.'),
-  ];
-  const spawn = () => responses.shift();
+  // The schema guarantees a string, not publishable prose; the content checks
+  // stay as defence in depth.
+  const { client } = stubClient([
+    reply('**Tool: bash**\n\nParameters:\n- command: ls'),
+    reply('Terraform is a gardening cult.'),
+  ]);
 
-  const result = await quietly(() => generateHallucination('Post', '', { spawn }));
+  const result = await quietly(() => generateHallucination('Post', '', { client }));
 
   assert.equal(result, 'Terraform is a gardening cult.');
 });

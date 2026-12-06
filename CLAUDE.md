@@ -94,13 +94,19 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
   one-click "share to Claude / ChatGPT / Gemini" with pre-filled page content.
 - **Hallucinations** — generated data feature: `scripts/generate-hallucinations.js`
   produces `src/_data/hallucinations.json` (regenerated via
-  `.github/workflows/generate-hallucinations.yml`). Whatever the CLI prints is
-  published verbatim on `/hallucination/`, so output is never trusted raw:
+  `.github/workflows/generate-hallucinations.yml`). One Messages API call per
+  post via `@anthropic-ai/sdk` (`ANTHROPIC_API_KEY` secret): a pinned model ID
+  (`MODEL`, never an alias — the text is published verbatim), a prompt holding
+  only the post title, and a `json_schema` output format; a refusal,
+  `max_tokens` cut-off or off-schema reply counts as a failed attempt. It
+  replaced a Claude Code CLI run in the repo root, which loaded this file and
+  twice published agent scaffolding. The schema guarantees a string, not prose,
+  so output is still never trusted raw:
   `sanitizeHallucination` strips a leading `**Summary:**`-style label and
   `isValidHallucination` rejects agent preamble artifacts — tool-call markers,
   code fences, blockquotes, inline code, conversational openers ("This looks
-  like a request for…", "Here's one:"), and references to the repo it is running
-  in (absolute paths, `src/`-style paths, data/template filenames) — plus
+  like a request for…", "Here's one:"), and repo references (absolute paths,
+  `src/`-style paths, data/template filenames) — plus
   anything over `MAX_LENGTH` / `MAX_SENTENCES`. A rejected generation is retried, then falls back to the
   entry's previous good value rather than writing garbage. The same predicate
   guards the committed data file in `tests/unit/generate-hallucinations.test.js`,
