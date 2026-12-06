@@ -4,6 +4,8 @@ title: Webmentions
 permalink: /webmentions/
 ---
 
+<h1 class="text-3xl font-bold mb-12 text-center">Webmentions</h1>
+
 ## What are Webmentions?
 
 Webmentions are a modern standard for conversations and interactions on the web. When you link to a post on this site from your own website, you can send a notification to let me know. This notification is called a **webmention**.
