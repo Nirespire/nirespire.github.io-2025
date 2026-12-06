@@ -59,7 +59,7 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
   `<script>` early.
 - `src/assets/css/styles.css` — source CSS
 - `src/assets/js/` — client-side JS: `theme-switcher.js`, `node-graph.js`, `llm-copy.js`, `scroll-to-top.js`, `dev-console.js`, `analytics.js`
-- `scripts/` — Node scripts for GitHub Actions: `fetch-raindrop`, `send-webmentions`, `fetch-webmentions`, `generate-hallucinations`, `capture-previews`, `preview-routes`, `resolve-changed-routes`, `install-git-hooks`, plus `compress-images` / `image-budgets` (image size budgets shared with the unit tests)
+- `scripts/` — Node scripts for GitHub Actions: `fetch-raindrop`, `send-webmentions`, `fetch-webmentions`, `generate-hallucinations`, `capture-previews`, `preview-routes`, `resolve-changed-routes`, `install-git-hooks`, `compare-builds`, plus `compress-images` / `image-budgets` (image size budgets shared with the unit tests)
 - `tests/` — Playwright E2E specs (`*.spec.ts`, type-checked via `tsconfig.json` — Playwright
   itself only strips types) and Node unit tests (`tests/unit/*.test.js`)
 - `static/` — passthrough-copied to the site root; holds the `CNAME` for the custom domain
@@ -138,7 +138,9 @@ npm run capture-previews       # Render screenshots of changed pages (PR preview
   `src/_data/analytics.js` returns `{ enabled: false }` when it is unset, so no
   tracker tag and no CSP change appear in dev, E2E, Lighthouse, or PR preview
   builds. Only `.github/workflows/deploy.yml`'s build step receives it —
-  deliberately not `npm run verify`. Optional `UMAMI_SRC` (defaults to
+  deliberately not `npm run verify`. That rebuild is what ships, so
+  `scripts/compare-builds.js` then gates the upload: same files as the tested
+  build, byte-identical except exactly the umami CSP origin and tracker tag. Optional `UMAMI_SRC` (defaults to
   `https://cloud.umami.is/script.js`; a non-`https:` value disables analytics
   rather than weakening the CSP) and `UMAMI_DOMAINS` (defaults to
   `sanjaynair.me`). The CSP in `base.njk` appends the umami origin to
@@ -250,8 +252,8 @@ a single push with `--no-verify` (discouraged).
 Workflows:
 
 - `.github/workflows/deploy.yml` — on push to `main`: runs `verify` via
-  `setup-and-test`, rebuilds with the analytics variables, deploys to GitHub
-  Pages. The custom domain is re-pinned every deploy by `static/CNAME` (copied to
+  `setup-and-test`, rebuilds with the analytics variables, checks that rebuild
+  against the tested one (`compare-builds`), deploys to GitHub Pages. The custom domain is re-pinned every deploy by `static/CNAME` (copied to
   the site root by the `static` passthrough, guarded by
   `tests/unit/custom-domain.test.js`); the one-time repo setting behind it is in
   the [README](./README.md#hosting-and-custom-domain).
