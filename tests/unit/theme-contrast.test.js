@@ -40,8 +40,10 @@ const SURFACES = [
   'color-code-bg',
 ];
 
+const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 function ruleBody(selector) {
-  const start = CSS.search(new RegExp(`^${selector.replace(/\./g, '\\.')} \\{`, 'm'));
+  const start = CSS.search(new RegExp(`^${escapeRegExp(selector)} \\{`, 'm'));
   assert.ok(start >= 0, `styles.css has no "${selector} {" rule`);
   return CSS.slice(start, CSS.indexOf('}', start));
 }
