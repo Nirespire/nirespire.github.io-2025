@@ -50,3 +50,26 @@ test.describe('Tag detail page', () => {
     await expect(page.locator('#tagCloud')).toBeVisible();
   });
 });
+
+test.describe('Sitemap', () => {
+  // tag.njk is paginated, and Eleventy adds only the first page of a paginated
+  // template to collections unless `addAllPagesToCollections` is set — so the
+  // sitemap (built from collections.all) listed /tags/career/ and none of the
+  // other tag pages. Every tag the cloud links to must be listed.
+  test('lists every tag page linked from the tag cloud', async ({ page, request }) => {
+    await page.goto('/tags');
+    const hrefs = await page
+      .locator('#tagCloud')
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).pathname));
+    expect(hrefs.length).toBeGreaterThan(1);
+
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    const locs = new Set(
+      [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname)
+    );
+    for (const href of hrefs) {
+      expect(locs, `${href} missing from sitemap.xml`).toContain(href);
+    }
+  });
+});
