@@ -23,7 +23,7 @@ layout: layouts/base.njk
 
 <div class="space-y-8" id="blogPosts">
   {% for post in collections.blog %}
-    <article class="border-b border-border-subtle pb-4 blog-post" data-title="{{ post.data.title | lower }}" data-tags="{{ post.data.tags | join(' ') | lower }}" data-content="{{ post.templateContent | striptags | lower }}">
+    <article class="border-b border-border-subtle pb-4 blog-post" data-title="{{ post.data.title | lower }}" data-tags="{{ post.data.tags | join(' ') | lower }}" data-url="{{ post.url }}">
       <h2 class="text-2xl font-semibold text-accent post-title">
         <a href="{{ post.url }}">{{ post.data.title }}</a>
       </h2>
@@ -50,6 +50,10 @@ layout: layouts/base.njk
   {% endfor %}
 </div>
 
+{# Body text comes from /blog/search-index.json, fetched the first time the
+   field is used, not inlined here (#516; the raw-size guard is in
+   tests/contract.spec.ts). Title and tags match while it loads, and a failed
+   fetch leaves search on title and tags. #}
 <script>
   const debounce = (fn, delay) => {
     let timeoutId;
@@ -59,21 +63,36 @@ layout: layouts/base.njk
     };
   };
 
-  document.getElementById('searchInput').addEventListener('input', debounce(function(e) {
-    const searchTerm = e.target.value.toLowerCase();
-    const posts = document.getElementsByClassName('blog-post');
-    
-    Array.from(posts).forEach(post => {
-      const title = post.dataset.title;
-      const content = post.dataset.content;
-      const tags = post.dataset.tags;
-      
-      const isVisible = 
-        title.includes(searchTerm) || 
+  const searchInput = document.getElementById('searchInput');
+  let contentByUrl = new Map();
+  let indexRequest;
+
+  const filterPosts = () => {
+    const searchTerm = searchInput.value.toLowerCase();
+    Array.from(document.getElementsByClassName('blog-post')).forEach(post => {
+      const content = contentByUrl.get(post.dataset.url) || '';
+      const isVisible =
+        post.dataset.title.includes(searchTerm) ||
         content.includes(searchTerm) ||
-        tags.includes(searchTerm);
-      
+        post.dataset.tags.includes(searchTerm);
       post.style.display = isVisible ? 'block' : 'none';
     });
+  };
+
+  const loadIndex = () => {
+    indexRequest ??= fetch('/blog/search-index.json')
+      .then(response => (response.ok ? response.json() : []))
+      .then(entries => {
+        contentByUrl = new Map(entries.map(entry => [entry.url, entry.content]));
+        if (searchInput.value) filterPosts();
+      })
+      .catch(() => {});
+    return indexRequest;
+  };
+
+  searchInput.addEventListener('focus', loadIndex, { once: true });
+  searchInput.addEventListener('input', debounce(() => {
+    loadIndex();
+    filterPosts();
   }, 250));
 </script>

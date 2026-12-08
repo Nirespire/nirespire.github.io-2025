@@ -1,0 +1,13 @@
+---
+permalink: /blog/search-index.json
+eleventyExcludeFromCollections: true
+---
+{#- The blog search corpus. It used to sit inline on /blog/ as a data-content
+    attribute per post: 96% of that page's HTML, downloaded by every visitor
+    whether or not they searched (#516). /blog/ now fetches this file the
+    first time the search field is used. -#}
+[
+{%- for post in collections.blog %}
+  {"url": {{ post.url | jsonString | safe }}, "content": {{ post.templateContent | striptags | lower | jsonString | safe }}}{% if not loop.last %},{% endif %}
+{%- endfor %}
+]
