@@ -29,7 +29,11 @@ updates:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/" scans only .github/workflows/. Composite actions live elsewhere and
+    # must be listed too, or their pins drift from the workflows' (#512).
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
     cooldown:

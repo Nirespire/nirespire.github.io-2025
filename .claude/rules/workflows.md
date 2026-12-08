@@ -64,7 +64,10 @@ undocumented for two months, #475).
 ## Conventions (each guarded by a unit test)
 
 - Every `uses:` is pinned to a full commit SHA with a `# vN` comment
-  (Dependabot's `github-actions` ecosystem bumps both); never a bare tag.
+  (Dependabot's `github-actions` ecosystem bumps both); never a bare tag. One
+  action, one SHA across workflows and `.github/actions/*`, and `dependabot.yml`
+  must list each composite's directory — `"/"` scans only `workflows/`
+  (`action-pins`, #512).
 - Every `actions/checkout` sets `persist-credentials: false`, so no token sits
   in `.git/config` while `npm ci` runs install scripts. Jobs that push
   authenticate git inside their push step only, via
