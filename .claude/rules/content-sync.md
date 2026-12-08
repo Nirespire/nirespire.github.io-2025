@@ -10,6 +10,7 @@ paths:
 `fetch-raindrop`, `send-webmentions`, `fetch-webmentions`,
 `generate-hallucinations`, `capture-previews`, `preview-routes`,
 `resolve-changed-routes`, `install-git-hooks`, `compare-builds`,
+`lighthouse-summary`,
 `compress-images` / `image-budgets` (budgets shared with the unit tests),
 `purge-history.sh`. Unit tests in `tests/unit/` cover them; coverage floors are
 in `package.json` `test:unit`.

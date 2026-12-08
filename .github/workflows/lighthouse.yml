@@ -41,3 +41,19 @@ jobs:
       # and LCP are warnings since they can flake on shared runners.
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.15.x autorun
+
+      # Performance and LCP are warn-only, so a green check hides their
+      # regressions: put the numbers on the run page and keep the reports
+      # (#518). Both run even when an error assertion failed the step above.
+      - name: Summarize Lighthouse results
+        if: always()
+        run: node scripts/lighthouse-summary.js .lighthouseci/reports
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          include-hidden-files: true
+          retention-days: 14
