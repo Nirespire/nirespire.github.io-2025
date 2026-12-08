@@ -45,7 +45,9 @@ undocumented for two months, #475).
 - `.github/workflows/update-webmentions.yml` — daily webmention fetch; commits
   and redeploys on any diff, hence byte-stable output.
 - `.github/workflows/generate-hallucinations.yml` — regenerates
-  `hallucinations.json`.
+  `hallucinations.json` on post pushes to `main`. It checks out `ref: main`
+  (a queued run must start from the previous run's push) and aborts a
+  conflicting rebase rather than retrying it (`workflow-push-main`, #513).
 - `.github/workflows/dependabot-automerge.yml` — approves minor/patch
   Dependabot PRs and queues auto-merge once checks pass. Needs repo settings
   only a person can flip ([README](../../README.md#dependabot-auto-merge));
