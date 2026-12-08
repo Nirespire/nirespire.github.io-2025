@@ -45,15 +45,10 @@ content-sync scripts — is in [`CLAUDE.md`](./CLAUDE.md).
 
 ## Quality gates
 
-There is exactly one definition of "the checks": the `verify` script. It runs
-lint, a type-check, format check, unit tests, a production build, an
-[html-validate](https://html-validate.org/) pass over the built pages, and the
-Playwright E2E suite (which includes an
-[axe-core](https://github.com/dequelabs/axe-core) accessibility scan in both the
-light and dark themes). The PR and deploy workflows both invoke it through
-`.github/actions/setup-and-test`, and the `pre-push` hook runs the same command
-locally — so a green local run means a green CI run on the same code. See
-[`.githooks/README.md`](./.githooks/README.md) for hook details.
+`npm run verify` is the one definition of the checks; CI and the `pre-push` hook
+both run it, so a green local run means a green CI run on the same code. What it
+runs is in [`CLAUDE.md`](./CLAUDE.md#commands); hook details are in
+[`.githooks/README.md`](./.githooks/README.md).
 
 ## Configuration
 
@@ -88,15 +83,9 @@ answers only on the `github.io` project URL.
 
 ## Stacked pull requests
 
-When a change depends on another change that hasn't merged yet, stack it: branch
-level 2 off level 1 and open its PR against level 1's branch, so each PR's diff
-shows only its own increment. Independent changes still get their own branch off
-`main` — stacking is only for genuine dependencies. No extra tooling is needed;
-`npm install` enables `rebase.updateRefs` so one rebase moves every branch in the
-stack. The commands are in the
-[`stacked-pr` skill](./.claude/skills/stacked-pr/SKILL.md).
-
-Two repository settings keep this working, both under **Settings → General → Pull
+When to stack and how is in the
+[`stacked-pr` skill](./.claude/skills/stacked-pr/SKILL.md). Two repository
+settings keep stacking working, both under **Settings → General → Pull
 Requests**: **"Allow squash merging" off** (squashing a parent rewrites its commits
 and orphans every branch above it) and **"Automatically delete head branches" on**
 (so GitHub auto-retargets a child PR's base when its parent merges). The

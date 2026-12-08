@@ -184,3 +184,25 @@ for (const doc of agentDocs) {
     }
   });
 }
+
+// README.md is the human landing page; the agent docs own the mechanics, and a
+// fact told in both drifts (#515). Prose can't be diffed, so catch the likeliest
+// re-duplication instead: the README growing its own script reference, or
+// re-describing how CI runs `verify`.
+const README_MAX_NPM_SCRIPTS = 3;
+test('README.md leaves the mechanics to the agent docs', () => {
+  const readme = read('README.md');
+  const scripts = new Set([...readme.matchAll(/npm run ([\w:-]+)/g)].map((m) => m[1]));
+  assert.ok(
+    scripts.size <= README_MAX_NPM_SCRIPTS,
+    `README.md names ${scripts.size} npm scripts (${[...scripts].join(', ')}); the script ` +
+      `reference lives in CLAUDE.md — link to it instead`
+  );
+  assert.ok(
+    !readme.includes('setup-and-test'),
+    'README.md describes how CI runs verify; that belongs to .claude/rules/workflows.md'
+  );
+  for (const [, target] of readme.matchAll(/\]\((\.\/[^)\s#]+)(?:#[^)\s]*)?\)/g)) {
+    assert.ok(fs.existsSync(path.join(repoRoot, target)), `README.md links to missing ${target}`);
+  }
+});
