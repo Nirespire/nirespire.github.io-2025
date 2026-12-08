@@ -6,7 +6,7 @@
 
 A performance regression (#371) passed Lighthouse CI although
 `lighthouserc.json` appeared to assert on it. Two properties of the config
-format hid it:
+format hid it, and a third hides page weight:
 
 1. **Assert-matrix entries do not combine.** An assertion added to one
    `assertMatrix` entry and not the other silently exempts the URLs the other
@@ -14,6 +14,11 @@ format hid it:
 2. **Opportunity audits measure time, not bytes.** `maxNumericValue` on an
    opportunity audit such as `uses-responsive-images` is *estimated
    millisecond savings*. A byte-sized number there asserts nothing.
+
+3. **`resource-summary:*:size` counts transfer bytes.** The `staticDistDir`
+   server gzips HTML (~3.3x), so a 400 KB document budget only tripped near
+   1.3 MB of raw HTML; `/blog/` reached 332 KB raw (102 KB on the wire)
+   without coming close (#516, #517).
 
 Separately, with `staticDistDir` a URL that no longer exists is served as the
 404 page and reports healthy scores, so deleting or renaming a page quietly
@@ -27,6 +32,11 @@ removes its coverage.
   `uses-responsive-images` and the weight budgets.
 - Actual image weight is gated by `resource-summary:image:size`, not by the
   opportunity audit.
+- Document budgets are compressed bytes sized to the pages plus headroom:
+  60 KB generally (largest, `/reads/`, ~19 KB), 120 KB for `/blog/` (102 KB
+  before #516). The unit test caps every document budget at 150 KB. Raw HTML
+  bytes are deterministic, so a raw-size guard belongs in
+  `tests/contract.spec.ts` (the `/blog/` cap from #516), not here.
 
 ## Consequences
 
