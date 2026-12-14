@@ -147,3 +147,21 @@ test('every audited URL hard-fails on accessibility, best-practices and SEO', ()
     }
   }
 });
+
+// resource-summary:document:size counts *transfer* bytes, and the staticDistDir
+// server gzips HTML at ~3.3x. The old 400/500 KB budgets therefore bound only at
+// ~1.3-1.6 MB of raw HTML, and /blog/ grew to 332 KB raw unnoticed (#516, #517).
+// Budgets are compressed bytes sized to current pages plus headroom; this keeps
+// them from drifting back to raw-looking numbers.
+const DOCUMENT_BUDGET_CEILING = 150000;
+test('document budgets are sized in compressed bytes', () => {
+  for (const entry of config.ci.assert.assertMatrix) {
+    const budget = entry.assertions['resource-summary:document:size']?.[1]?.maxNumericValue;
+    assert.ok(
+      typeof budget === 'number' && budget <= DOCUMENT_BUDGET_CEILING,
+      `${entry.matchingUrlPattern}: document budget ${budget} exceeds ` +
+        `${DOCUMENT_BUDGET_CEILING} — Lighthouse measures gzipped transfer, so that ` +
+        `would only trip at roughly 3x the raw HTML (docs/decisions/0002-lighthouse-assertion-traps.md)`
+    );
+  }
+});
