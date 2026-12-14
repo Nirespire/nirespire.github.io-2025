@@ -33,7 +33,10 @@ undocumented for two months, #475).
   `lighthouserc.json`. Resource-weight budgets and the accessibility,
   best-practices and SEO scores (checklists, near-deterministic) are errors;
   the performance score, LCP and `uses-responsive-images` are warnings
-  (timing-based, flaky on shared runners). Before editing the assert matrix,
+  (timing-based, flaky on shared runners). Since a warning cannot fail the
+  check, `scripts/lighthouse-summary.js` writes each URL's scores, LCP and
+  document size to the job summary and the reports upload as the
+  `lighthouse-reports` artifact (#518). Before editing the assert matrix,
   read `docs/decisions/0002-lighthouse-assertion-traps.md`.
 - `.github/workflows/pr-previews.yml` — screenshots of changed pages
   (`capture-previews.js` + `resolve-changed-routes.js`), uploaded as assets of
