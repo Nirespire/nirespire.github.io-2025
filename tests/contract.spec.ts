@@ -54,6 +54,17 @@ function resolves(urlPath: string): boolean {
   return fs.existsSync(path.join(target, 'index.html'));
 }
 
+// Remove HTML comments, repeating until none remain so a comment split around
+// another (`<!-<!-- -->-`) cannot leave a new `<!--` behind.
+function stripComments(html: string): string {
+  let previous: string;
+  do {
+    previous = html;
+    html = html.replace(/<!--[\s\S]*?-->/g, '');
+  } while (html !== previous);
+  return html;
+}
+
 function attr(tag: string, name: string): string | undefined {
   const match = new RegExp(`\\s${name}="([^"]*)"`).exec(tag);
   return match?.[1];
@@ -193,7 +204,7 @@ test.describe('Built site contract', () => {
         "'unsafe-inline'"
       );
       // Comments are inert, and base.njk's JSON-LD comment mentions <script>.
-      const html = page.replace(/<!--[\s\S]*?-->/g, '');
+      const html = stripComments(page);
       for (const tag of tags(html, 'script')) {
         if (attr(tag, 'src') !== undefined) continue;
         if (!DATA_TYPES.includes(attr(tag, 'type') ?? '')) problems.push(`${url}: inline ${tag}`);

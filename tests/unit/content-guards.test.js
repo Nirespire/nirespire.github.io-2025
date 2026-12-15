@@ -8,6 +8,17 @@ const repoRoot = path.join(__dirname, '..', '..');
 const srcDir = path.join(repoRoot, 'src');
 const blogDir = path.join(srcDir, 'blog');
 
+// Drop Nunjucks and HTML comments, repeating until none remain so nested
+// fragments cannot reassemble into a new comment opener.
+function stripComments(text) {
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/\{#[\s\S]*?#\}|<!--[\s\S]*?-->/g, '');
+  } while (text !== previous);
+  return text;
+}
+
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
@@ -68,7 +79,7 @@ test('templates carry no inline script, event handler or javascript: URL', () =>
   for (const file of sources) {
     const rel = path.relative(repoRoot, file);
     // Drop Nunjucks and HTML comments: prose there may mention markup.
-    const content = fs.readFileSync(file, 'utf8').replace(/\{#[\s\S]*?#\}|<!--[\s\S]*?-->/g, '');
+    const content = stripComments(fs.readFileSync(file, 'utf8'));
     for (const [tag] of content.matchAll(/<script\b[^>]*>/gi)) {
       if (/\ssrc\s*=/i.test(tag)) continue;
       const type = tag.match(/\stype\s*=\s*["']([^"']*)["']/i)?.[1].toLowerCase();
