@@ -67,7 +67,8 @@ shipped broken:
   resolves to a source file (`staticDistDir` serves a missing one as the 404
   page with healthy scores; a tag URL must be a tag some post still carries,
   `%20`-encoded); a post, a tag page and `/reads/` are audited; every URL is
-  asserted on LCP, `uses-responsive-images` and the image/document weight
-  budgets and hard-fails on accessibility / best-practices / SEO; scores
-  average more than one run. The 2019 GIF post is deliberately unaudited. Why
-  these exact checks: `docs/decisions/0002-lighthouse-assertion-traps.md`.
+  asserted on LCP, TBT, `uses-responsive-images` and the
+  image/script/document weight budgets and hard-fails on accessibility /
+  best-practices / SEO; scores average more than one run. The 2019 GIF post
+  is deliberately unaudited. Why these exact checks:
+  `docs/decisions/0002-lighthouse-assertion-traps.md`.
