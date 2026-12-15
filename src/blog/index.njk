@@ -50,30 +50,4 @@ layout: layouts/base.njk
   {% endfor %}
 </div>
 
-<script>
-  const debounce = (fn, delay) => {
-    let timeoutId;
-    return (...args) => {
-      if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => fn(...args), delay);
-    };
-  };
-
-  document.getElementById('searchInput').addEventListener('input', debounce(function(e) {
-    const searchTerm = e.target.value.toLowerCase();
-    const posts = document.getElementsByClassName('blog-post');
-    
-    Array.from(posts).forEach(post => {
-      const title = post.dataset.title;
-      const content = post.dataset.content;
-      const tags = post.dataset.tags;
-      
-      const isVisible = 
-        title.includes(searchTerm) || 
-        content.includes(searchTerm) ||
-        tags.includes(searchTerm);
-      
-      post.style.display = isVisible ? 'block' : 'none';
-    });
-  }, 250));
-</script>
+<script src="/assets/js/blog-search.js" defer></script>
