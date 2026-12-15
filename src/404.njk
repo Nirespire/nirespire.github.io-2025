@@ -16,7 +16,7 @@ eleventyExcludeFromCollections: true
 </div>
 
 <script id="quotes-data" type="application/json">
-{{ quotes | dump | safe }}
+{{ quotes | jsonValue | safe }}
 </script>
 
 <script>
