@@ -1,5 +1,7 @@
 'use strict';
 
+const markdownIt = require('markdown-it');
+
 // Pure, unit-testable Eleventy filter implementations. Registered in
 // `.eleventy.js`; kept here so their logic can be exercised directly in
 // `tests/unit/eleventy-filters.test.js` instead of only through a full build.
@@ -128,4 +130,26 @@ function jsonString(value) {
   );
 }
 
-module.exports = { wordcount, readingTime, formatDate, split, jsonString };
+// Render Markdown that arrives from a third-party API — the Raindrop "My
+// note" text, committed to main by a bot with no review (#528). Posts are
+// reviewed and render through the html-enabled library in `.eleventy.js`;
+// remote text must not: with `html: false` any tag in a note is escaped
+// rather than shipped, so its output is safe to mark `| safe`. markdown-it's
+// link validator still drops `javascript:` and `data:` hrefs.
+const untrustedMarkdown = markdownIt({ html: false, breaks: true, linkify: true });
+
+function renderUntrustedMarkdown(str) {
+  if (typeof str !== 'string') {
+    return '';
+  }
+  return untrustedMarkdown.render(str);
+}
+
+module.exports = {
+  wordcount,
+  readingTime,
+  formatDate,
+  split,
+  jsonString,
+  renderUntrustedMarkdown,
+};
