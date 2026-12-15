@@ -31,5 +31,6 @@ paths:
 - The 2019 post's animated `.gif` is a grandfathered exception (see `.gif` in
   `scripts/image-budgets.js`) and is deliberately not audited by Lighthouse; do
   not add more GIFs.
-- A tag used by a post gets a page under `/tags/` and a sitemap entry. Tag URLs
-  in `lighthouserc.json` must name a tag some post still carries.
+- A tag used by a post gets a page at `/tags/<slug>/` and a sitemap entry (see
+  `.claude/rules/templates.md`). Tag URLs in `lighthouserc.json` must name a
+  tag some post still carries.
