@@ -1,7 +1,14 @@
 const markdownIt = require('markdown-it');
 const pluginRss = require('@11ty/eleventy-plugin-rss').rssPlugin;
 const { eleventyImageTransformPlugin } = require('@11ty/eleventy-img');
-const { wordcount, readingTime, formatDate, split, jsonString } = require('./src/_lib/filters');
+const {
+  wordcount,
+  readingTime,
+  formatDate,
+  split,
+  jsonString,
+  renderUntrustedMarkdown,
+} = require('./src/_lib/filters');
 const { IMAGE_WIDTHS, IMAGE_SIZES } = require('./scripts/image-budgets');
 
 module.exports = function (eleventyConfig) {
@@ -81,14 +88,9 @@ module.exports = function (eleventyConfig) {
 
   eleventyConfig.setLibrary('md', markdownLibrary);
 
-  // Render an arbitrary markdown string to HTML (reuses the configured lib).
-  // Used for Raindrop-authored notes on the reads pages.
-  eleventyConfig.addFilter('renderMarkdown', (str) => {
-    if (typeof str !== 'string') {
-      return '';
-    }
-    return markdownLibrary.render(str);
-  });
+  // Render a remote markdown string (Raindrop notes) to HTML. Deliberately not
+  // the html-enabled library above: see renderUntrustedMarkdown (#528).
+  eleventyConfig.addFilter('renderUntrustedMarkdown', renderUntrustedMarkdown);
 
   // Copy assets with cache busting
   eleventyConfig.addPassthroughCopy({
