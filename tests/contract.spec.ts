@@ -145,6 +145,28 @@ test.describe('Built site contract', () => {
     expect(missing).toEqual([]);
   });
 
+  // #534: passing through all of src/assets/css shipped the uncompiled
+  // Tailwind source next to the built stylesheet. Like `unreferenced-images`
+  // for images, every stylesheet and script the build publishes must be
+  // loaded by some page.
+  test('every built stylesheet and script is referenced by a page', () => {
+    const referenced = new Set(
+      pages.flatMap(({ html }) =>
+        [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)]
+          .map((match) => match[1])
+          .filter((ref) => ref.startsWith('/') && !ref.startsWith('//'))
+          .map((ref) => decodeURIComponent(new URL(ref, ORIGIN).pathname))
+      )
+    );
+    const assets = ['assets/css', 'assets/js'].flatMap((dir) =>
+      walk(path.join(SITE, dir)).map(
+        (file) => '/' + path.relative(SITE, file).split(path.sep).join('/')
+      )
+    );
+    expect(assets.length).toBeGreaterThan(0);
+    expect(assets.filter((asset) => !referenced.has(asset))).toEqual([]);
+  });
+
   test('the CSP allows every external script and frame a page loads', () => {
     for (const { url, html } of pages) {
       const csp = tags(html, 'meta').find(

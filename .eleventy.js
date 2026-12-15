@@ -90,9 +90,11 @@ module.exports = function (eleventyConfig) {
     return markdownLibrary.render(str);
   });
 
-  // Copy assets with cache busting
+  // Copy assets with cache busting. Only the compiled stylesheet ships:
+  // styles.css is the Tailwind source (`@import`, `@source`, `@theme`), which
+  // no browser can use and no page references (#534).
   eleventyConfig.addPassthroughCopy({
-    'src/assets/css': 'assets/css',
+    'src/assets/css/tailwind-built.css': 'assets/css/tailwind-built.css',
     'src/assets/images': 'assets/images',
     'src/assets/js': 'assets/js',
   });
