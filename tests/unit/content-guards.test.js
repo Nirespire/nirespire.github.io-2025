@@ -63,7 +63,7 @@ test('no <script> block in a template interpolates data with | dump', () => {
   assert.ok(templates.length > 0, 'no templates found');
   for (const file of templates) {
     const content = fs.readFileSync(file, 'utf8');
-    for (const [block] of content.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/gi)) {
+    for (const [block] of content.matchAll(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi)) {
       assert.ok(
         !/\|\s*dump\b/.test(block),
         `${path.relative(repoRoot, file)}: a <script> block uses \`| dump\` — use \`| jsonValue | safe\``
