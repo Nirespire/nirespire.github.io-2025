@@ -39,12 +39,15 @@ becomes a `<picture>` with a webp + original-format `srcset` at the widths in
 
 ## Links
 
-External links open in a new tab globally (handled in `base.njk`). A hardcoded
+External links open in a new tab globally (`external-links.js`, from `base.njk`). A hardcoded
 `target="_blank"` must still set `rel="noopener noreferrer"` itself
 (`tests/unit/content-guards.test.js`).
 
 ## Content-Security-Policy (`base.njk`)
 
+- **`script-src` has no `'unsafe-inline'`**: no inline script or `on*=`
+  handler in any template (`.claude/rules/client-js.md`). `style-src` keeps it
+  for the Ko-fi link's `style` attribute.
 - **giscus** (`post.njk` embeds `giscus.app/client.js`, GitHub Discussions
   mapped by title) needs `https://giscus.app` in `script-src`, `style-src` (the
   client injects its own `default.css`), `connect-src` and `frame-src`.

@@ -33,8 +33,8 @@ test('every post with a cover image describes it in coverImageAlt', () => {
   }
 });
 
-// base.njk adds rel="noopener noreferrer" to external links at runtime, but
-// only once its inline script runs; a hardcoded target="_blank" must carry the
+// external-links.js adds rel="noopener noreferrer" to external links at
+// runtime, but only once it runs; a hardcoded target="_blank" must carry the
 // rel itself so the opened page never gets a window.opener handle.
 test('every hardcoded target="_blank" link sets rel="noopener noreferrer"', () => {
   const sources = walk(srcDir).filter((file) => /\.(njk|md|html)$/.test(file));
@@ -52,4 +52,32 @@ test('every hardcoded target="_blank" link sets rel="noopener noreferrer"', () =
       );
     }
   }
+});
+
+// The CSP's script-src has no 'unsafe-inline' (#529), so the browser blocks any
+// inline script, inline event handler or javascript: URL. Fail here, before a
+// build, rather than ship a feature that silently does nothing; script code
+// belongs in src/assets/js/. Data blocks (JSON-LD, application/json) are
+// allowed: script-src does not govern them. tests/contract.spec.ts checks the
+// built pages and the policy itself.
+test('templates carry no inline script, event handler or javascript: URL', () => {
+  const sources = walk(srcDir).filter((file) => /\.(njk|md|html)$/.test(file));
+  const DATA_TYPES = new Set(['application/ld+json', 'application/json']);
+  const problems = [];
+
+  for (const file of sources) {
+    const rel = path.relative(repoRoot, file);
+    // Drop Nunjucks and HTML comments: prose there may mention markup.
+    const content = fs.readFileSync(file, 'utf8').replace(/\{#[\s\S]*?#\}|<!--[\s\S]*?-->/g, '');
+    for (const [tag] of content.matchAll(/<script\b[^>]*>/gi)) {
+      if (/\ssrc\s*=/i.test(tag)) continue;
+      const type = tag.match(/\stype\s*=\s*["']([^"']*)["']/i)?.[1].toLowerCase();
+      if (!DATA_TYPES.has(type)) problems.push(`${rel}: inline ${tag}`);
+    }
+    for (const [tag] of content.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)) {
+      if (/\son[a-z]+\s*=/i.test(tag)) problems.push(`${rel}: event handler in ${tag}`);
+      if (/=\s*["']?\s*javascript:/i.test(tag)) problems.push(`${rel}: javascript: URL in ${tag}`);
+    }
+  }
+  assert.deepEqual(problems, [], 'move script code into src/assets/js/');
 });

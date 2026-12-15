@@ -50,36 +50,5 @@ eleventyComputed:
   <a href="/tags" class="text-accent hover:underline">← Back to Tag Cloud</a>
 </div>
 
-<script>
-  // Decorative fade-in. The posts are rendered visible and only hidden here, so
-  // a reader without JavaScript (or with the script blocked) still gets the full
-  // list instead of a blank page — the markup must never depend on this running.
-  // Skipped entirely for prefers-reduced-motion, like the node-graph background.
-  (function () {
-    const posts = document.querySelectorAll('[data-post-id]');
-    if (!posts.length) return;
-    if (
-      !('IntersectionObserver' in window) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    posts.forEach((post) => {
-      post.style.opacity = '0';
-      observer.observe(post);
-    });
-  })();
-</script>
+{# Not deferred: it must hide the posts before first paint (see the file). #}
+<script src="/assets/js/tag-fade.js"></script>

@@ -63,6 +63,21 @@ function tags(html: string, name: string): string[] {
   return html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? [];
 }
 
+// The page's meta CSP as directive -> sources.
+function cspDirectives(url: string, html: string): Map<string, string[]> {
+  const csp = tags(html, 'meta').find(
+    (tag) => attr(tag, 'http-equiv') === 'Content-Security-Policy'
+  );
+  expect(csp, `${url} has a CSP`).toBeTruthy();
+  return new Map(
+    (attr(csp as string, 'content') ?? '')
+      .split(';')
+      .map((directive) => directive.trim().split(/\s+/))
+      .filter((parts): parts is [string, ...string[]] => Boolean(parts[0]))
+      .map(([name, ...sources]) => [name, sources])
+  );
+}
+
 test.describe('Built site contract', () => {
   test.skip(
     ({ browserName }) => browserName !== 'chromium',
@@ -147,17 +162,7 @@ test.describe('Built site contract', () => {
 
   test('the CSP allows every external script and frame a page loads', () => {
     for (const { url, html } of pages) {
-      const csp = tags(html, 'meta').find(
-        (tag) => attr(tag, 'http-equiv') === 'Content-Security-Policy'
-      );
-      expect(csp, `${url} has a CSP`).toBeTruthy();
-      const directives = new Map(
-        (attr(csp as string, 'content') ?? '')
-          .split(';')
-          .map((directive) => directive.trim().split(/\s+/))
-          .filter((parts) => parts[0])
-          .map(([name, ...sources]) => [name, sources])
-      );
+      const directives = cspDirectives(url, html);
       const checks: [string, string][] = [
         ['script', 'script-src'],
         ['iframe', 'frame-src'],
@@ -173,5 +178,38 @@ test.describe('Built site contract', () => {
         }
       }
     }
+  });
+
+  // #529: script-src has no 'unsafe-inline', so the browser blocks inline
+  // executable script. Ratchet both halves: the policy never regains it, and no
+  // page ships script code it would block (it belongs in src/assets/js/).
+  // JSON-LD and application/json blocks are data, which script-src does not
+  // govern. tests/unit/content-guards.test.js checks the templates pre-build.
+  test("script-src has no 'unsafe-inline' and no page needs it", () => {
+    const DATA_TYPES = ['application/ld+json', 'application/json'];
+    const problems: string[] = [];
+    for (const { url, html: page } of pages) {
+      expect(cspDirectives(url, page).get('script-src'), `${url} script-src`).not.toContain(
+        "'unsafe-inline'"
+      );
+      // Comments are inert, and base.njk's JSON-LD comment mentions <script>.
+      const html = page.replace(/<!--[\s\S]*?-->/g, '');
+      for (const tag of tags(html, 'script')) {
+        if (attr(tag, 'src') !== undefined) continue;
+        if (!DATA_TYPES.includes(attr(tag, 'type') ?? '')) problems.push(`${url}: inline ${tag}`);
+      }
+      // Attribute names only, so prose inside a value (the /blog/ search index
+      // in data-content) cannot match.
+      for (const tag of html.match(/<[a-z][\w-]*\b[^>]*>/gi) ?? []) {
+        for (const [, name, dq, sq, bare] of tag.matchAll(
+          /\s([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g
+        )) {
+          const value = dq ?? sq ?? bare ?? '';
+          if (/^on/i.test(name)) problems.push(`${url}: event handler ${name} in ${tag}`);
+          if (/^\s*javascript:/i.test(value)) problems.push(`${url}: javascript: URL in ${tag}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
   });
 });
