@@ -39,8 +39,9 @@ untrusted third-party data before templates render it.
   daily or on dispatch (`update-raindrop.reads.yml`). Needs
   `RAINDROP_TEST_TOKEN` (secret) and `RAINDROP_SEARCH_TAG` (variable). Raindrop
   is the source of truth for per-read notes: the app's note field syncs down
-  as each item's `note` and renders as "My note" (markdown, `renderMarkdown`
-  filter) on `/reads/` plus a teaser on the homepage.
+  as each item's `note` and renders as "My note" on `/reads/` plus a teaser on
+  the homepage, through `renderUntrustedMarkdown` (`html: false`: a bot
+  commits it unreviewed, so raw HTML in a note is escaped, #528).
 - **Webmentions** — `send-webmentions.js` / `fetch-webmentions.js` and
   `src/_data/webmentions.*`. `fetch-webmentions.js` must write **byte-stable**
   output: its `timestamp` records when `all` last changed, never `Date.now()`

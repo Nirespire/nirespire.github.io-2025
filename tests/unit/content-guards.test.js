@@ -71,3 +71,25 @@ test('no <script> block in a template interpolates data with | dump', () => {
     }
   }
 });
+
+// Templates only ever render remote text (Raindrop notes) as Markdown; posts
+// go through Eleventy's html-enabled library, not a filter. Any markdown filter
+// feeding `| safe` in a template must therefore be the html-disabled one, so a
+// note can never ship live markup (#528).
+test('markdown rendered in a template and marked safe uses renderUntrustedMarkdown', () => {
+  const templates = walk(srcDir).filter((file) => file.endsWith('.njk'));
+  assert.ok(templates.length > 0, 'no templates found');
+  for (const file of templates) {
+    const content = fs.readFileSync(file, 'utf8');
+    for (const [expr] of content.matchAll(/\{\{[^}]*\|\s*safe\s*\}\}/g)) {
+      const filters = [...expr.matchAll(/\|\s*(\w+)/g)].map((match) => match[1]);
+      for (const name of filters.filter((f) => /markdown/i.test(f))) {
+        assert.equal(
+          name,
+          'renderUntrustedMarkdown',
+          `${path.relative(repoRoot, file)}: ${expr} renders markdown as live HTML`
+        );
+      }
+    }
+  }
+});

@@ -8,6 +8,7 @@ const {
   split,
   jsonString,
   jsonValue,
+  renderUntrustedMarkdown,
 } = require('./src/_lib/filters');
 const { IMAGE_WIDTHS, IMAGE_SIZES } = require('./scripts/image-budgets');
 
@@ -88,14 +89,9 @@ module.exports = function (eleventyConfig) {
 
   eleventyConfig.setLibrary('md', markdownLibrary);
 
-  // Render an arbitrary markdown string to HTML (reuses the configured lib).
-  // Used for Raindrop-authored notes on the reads pages.
-  eleventyConfig.addFilter('renderMarkdown', (str) => {
-    if (typeof str !== 'string') {
-      return '';
-    }
-    return markdownLibrary.render(str);
-  });
+  // Render a remote markdown string (Raindrop notes) to HTML. Deliberately not
+  // the html-enabled library above: see renderUntrustedMarkdown (#528).
+  eleventyConfig.addFilter('renderUntrustedMarkdown', renderUntrustedMarkdown);
 
   // Copy assets with cache busting. Only the compiled stylesheet ships:
   // styles.css is the Tailwind source (`@import`, `@source`, `@theme`), which

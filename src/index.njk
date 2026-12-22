@@ -78,7 +78,7 @@ title: Home
     <p class="read-note-teaser mt-1 text-sm">
       <a href="/reads" class="text-accent hover:underline">
         <span class="font-semibold">✎ My note:</span>
-        {{ article.note | renderMarkdown | striptags | truncate(100) }}
+        {{ article.note | renderUntrustedMarkdown | striptags | truncate(100) }}
       </a>
     </p>
     {% endif %}

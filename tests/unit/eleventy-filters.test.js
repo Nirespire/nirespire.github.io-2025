@@ -8,6 +8,7 @@ const {
   split,
   jsonString,
   jsonValue,
+  renderUntrustedMarkdown,
 } = require('../../src/_lib/filters.js');
 
 test('wordcount counts whitespace-separated words', () => {
@@ -140,4 +141,26 @@ test('jsonValue escapes U+2028/U+2029 and encodes undefined as null', () => {
   assert.deepStrictEqual(JSON.parse(jsonValue(['a\u2028b'])), ['a\u2028b']);
   assert.strictEqual(jsonValue(undefined), 'null');
   assert.strictEqual(jsonValue(42), '42');
+});
+
+// renderUntrustedMarkdown renders Raindrop notes, which a bot commits to main
+// unreviewed and /reads/ marks `| safe` (#528). Markup in a note must come out
+// escaped, not live.
+test('renderUntrustedMarkdown escapes raw HTML instead of passing it through', () => {
+  const html = renderUntrustedMarkdown(
+    'nice read <img src=x onerror=alert(1)>\n\n<script>alert(1)</script>'
+  );
+  assert.ok(!html.includes('<img'), html);
+  assert.ok(!html.includes('<script'), html);
+  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'), html);
+  assert.ok(html.includes('&lt;script&gt;'), html);
+});
+
+test('renderUntrustedMarkdown still renders Markdown and drops javascript: links', () => {
+  assert.strictEqual(renderUntrustedMarkdown('**bold**'), '<p><strong>bold</strong></p>\n');
+  assert.ok(
+    renderUntrustedMarkdown('see https://example.com').includes('<a href="https://example.com">')
+  );
+  assert.ok(!renderUntrustedMarkdown('[x](javascript:alert(1))').includes('href'));
+  assert.strictEqual(renderUntrustedMarkdown(undefined), '');
 });
