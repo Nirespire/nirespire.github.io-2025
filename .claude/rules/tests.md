@@ -20,7 +20,10 @@ paths:
   So `CI=1 npm test` needs a fresh `npm run build` first, or it tests stale
   output.
 - `tests/contract.spec.ts` reads `_site/` from disk (no browser, one project):
-  one `<h1>` per page, links resolve, the CSP covers what each page loads.
+  one `<h1>` per page, links resolve, the CSP covers what each page loads,
+  page paths are lowercase slugs and no path needs percent-encoding. A
+  redirect stub (meta refresh) is exempt from the path rule, and its canonical
+  must be its target.
 
 ## Accessibility
 
@@ -65,8 +68,7 @@ shipped broken:
 - Agent docs: `agent-docs` (CLAUDE.md budget, rule `paths:`, skills, links).
 - **`lighthouse-config`** guards `lighthouserc.json`: every audited URL still
   resolves to a source file (`staticDistDir` serves a missing one as the 404
-  page with healthy scores; a tag URL must be a tag some post still carries,
-  `%20`-encoded); a post, a tag page and `/reads/` are audited; every URL is
+  page with healthy scores; a tag URL must be a x; a post, a tag page and `/reads/` are audited; every URL is
   asserted on LCP, TBT, `uses-responsive-images` and the
   image/script/stylesheet/document weight budgets and hard-fails on
   accessibility / best-practices / SEO; scores average more than one run. The

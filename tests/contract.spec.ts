@@ -31,17 +31,20 @@ function walk(dir: string): string[] {
   });
 }
 
+// Every built file outside the wedding archive, which is frozen, vendored
+// markup served as-is.
+function siteFiles(): string[] {
+  return walk(SITE).filter((file) => !file.startsWith(path.join(SITE, 'archive')));
+}
+
 function loadPages(): Page[] {
-  return (
-    walk(SITE)
-      // The wedding archive is frozen, vendored markup served as-is.
-      .filter((file) => file.endsWith('.html') && !file.startsWith(path.join(SITE, 'archive')))
-      .map((file) => {
-        const rel = path.relative(SITE, file).split(path.sep).join('/');
-        const url = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
-        return { file: rel, url, html: fs.readFileSync(file, 'utf8') };
-      })
-  );
+  return siteFiles()
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => {
+      const rel = path.relative(SITE, file).split(path.sep).join('/');
+      const url = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
+      return { file: rel, url, html: fs.readFileSync(file, 'utf8') };
+    });
 }
 
 // Resolve a site-relative path the way GitHub Pages does: the file itself, or
@@ -89,6 +92,13 @@ function cspDirectives(url: string, html: string): Map<string, string[]> {
   );
 }
 
+// A redirect stub (src/tags/tag-redirect.njk) keeps a moved URL alive with a
+// meta refresh, because GitHub Pages cannot send a 301. Returns its target.
+function redirectTarget(html: string): string | undefined {
+  const refresh = tags(html, 'meta').find((tag) => attr(tag, 'http-equiv') === 'refresh');
+  return refresh && /url=(\S+)/.exec(attr(refresh, 'content') ?? '')?.[1];
+}
+
 test.describe('Built site contract', () => {
   test.skip(
     ({ browserName }) => browserName !== 'chromium',
@@ -123,9 +133,19 @@ test.describe('Built site contract', () => {
         `${url} description`
       ).toBeTruthy();
 
+      // A page is its own canonical; a redirect stub names its target
+      // instead, which must exist, and keeps itself out of the index.
+      const target = redirectTarget(html);
       const canonicals = tags(html, 'link').filter((tag) => attr(tag, 'rel') === 'canonical');
       expect(canonicals, `${url} should have one canonical link`).toHaveLength(1);
-      expect(attr(canonicals[0], 'href'), `${url} canonical`).toBe(new URL(url, ORIGIN).toString());
+      expect(attr(canonicals[0], 'href'), `${url} canonical`).toBe(
+        new URL(target ?? url, ORIGIN).toString()
+      );
+      if (target) {
+        expect(resolves(target), `${url} redirects to missing ${target}`).toBe(true);
+        const robots = tags(html, 'meta').find((tag) => attr(tag, 'name') === 'robots');
+        expect(robots && attr(robots, 'content'), `${url} robots`).toContain('noindex');
+      }
     }
   });
 
@@ -207,6 +227,29 @@ test.describe('Built site contract', () => {
     );
     expect(assets.length).toBeGreaterThan(0);
     expect(assets.filter((asset) => !referenced.has(asset))).toEqual([]);
+  });
+
+  // #530: tag pages published at their raw names (/tags/machine%20learning/),
+  // and URLs with spaces break when pasted as plain text. Pages are lowercase
+  // slugs; asset filenames (eleventy-img hashes, imported post images) may
+  // carry capitals but never anything that needs percent-encoding. Only the
+  // redirect stubs left at the old tag URLs are exempt.
+  test('every built path is URL-safe and every page path a lowercase slug', () => {
+    const bad = siteFiles()
+      .map((file) => path.relative(SITE, file).split(path.sep).join('/'))
+      .filter((rel) => {
+        if (rel.endsWith('.html')) {
+          if (redirectTarget(fs.readFileSync(path.join(SITE, rel), 'utf8'))) return false;
+          return !/^[a-z0-9._/-]+$/.test(rel);
+        }
+        return !/^[A-Za-z0-9._/-]+$/.test(rel);
+      });
+    expect(bad).toEqual([]);
+
+    const sitemap = fs.readFileSync(path.join(SITE, 'sitemap.xml'), 'utf8');
+    const tagLocs = [...sitemap.matchAll(/<loc>([^<]*\/tags\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+    expect(tagLocs.length, 'sitemap lists tag pages').toBeGreaterThan(1);
+    expect(tagLocs.filter((loc) => /%20|\s/.test(loc))).toEqual([]);
   });
 
   test('the CSP allows every external script and frame a page loads', () => {

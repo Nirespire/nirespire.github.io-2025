@@ -1,5 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 
 const { resolveChangedRoutes, isSiteWide } = require('../../scripts/resolve-changed-routes.js');
 const { STATIC_ROUTES } = require('../../scripts/preview-routes.js');
@@ -53,4 +56,19 @@ test('de-duplicates routes across multiple changed files', () => {
 
 test('returns no routes when nothing maps to a rendered page', () => {
   assert.deepEqual(resolveChangedRoutes(['src/feed.xml.njk', 'README.md']), []);
+});
+
+test('a tag-template change samples a slug tag page, never a redirect stub', () => {
+  const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'routes-'));
+  try {
+    // The old spaced URL survives only as a redirect stub (#530).
+    fs.mkdirSync(path.join(siteDir, 'tags', 'machine learning'), { recursive: true });
+    fs.mkdirSync(path.join(siteDir, 'tags', 'machine-learning'), { recursive: true });
+    assert.deepEqual(
+      resolveChangedRoutes(['src/tags/tag.njk'], { siteDir }).map((route) => route.path),
+      ['/tags/', '/tags/machine-learning/']
+    );
+  } finally {
+    fs.rmSync(siteDir, { recursive: true, force: true });
+  }
 });

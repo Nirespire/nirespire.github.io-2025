@@ -2,6 +2,9 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+// The library behind Eleventy's built-in `slugify` filter, with its options:
+// tag pages are published at `/tags/{{ tag | slugify }}/` (#530).
+const slugify = (tag) => require('@sindresorhus/slugify').default(tag, { decamelize: false });
 
 const repoRoot = path.join(__dirname, '..', '..');
 const config = JSON.parse(fs.readFileSync(path.join(repoRoot, 'lighthouserc.json'), 'utf8'));
@@ -26,8 +29,9 @@ function postTags() {
 
 // The source files Eleventy could build an audited URL from: a post markdown
 // file, a sibling template, or a directory-index template. A tag page comes
-// from the paginated src/tags/tag.njk, but only while some post still carries
-// the tag — otherwise there is no page and Lighthouse audits the 404.
+// from the paginated src/tags/tag.njk, at the tag's slug, but only while some
+// post still carries the tag — otherwise there is no page and Lighthouse
+// audits the 404.
 function sourcesFor(url) {
   const slug = decodeURIComponent(new URL(url).pathname)
     .replace(/\/index\.html$/, '')
@@ -37,7 +41,9 @@ function sourcesFor(url) {
   }
   const tag = slug.match(/^tags\/(.+)$/);
   if (tag) {
-    return postTags().has(tag[1]) ? [path.join(repoRoot, 'src', 'tags', 'tag.njk')] : [];
+    return [...postTags()].some((t) => slugify(t) === tag[1])
+      ? [path.join(repoRoot, 'src', 'tags', 'tag.njk')]
+      : [];
   }
   return [
     path.join(repoRoot, 'src', `${slug}.md`),

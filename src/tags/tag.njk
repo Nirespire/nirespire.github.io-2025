@@ -14,7 +14,7 @@ pagination:
     - posts
     - tagList
     - blog
-permalink: /tags/{{ tagName }}/
+permalink: /tags/{{ tagName | slugify }}/
 layout: layouts/base.njk
 eleventyComputed:
   title: "Posts tagged with '{{ tagName }}'"

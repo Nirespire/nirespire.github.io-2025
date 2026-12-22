@@ -36,7 +36,7 @@ layout: layouts/base.njk
       <p class="text-sm text-accent mb-2">
         Tags:
         {% for tag in post.data.tags %}
-          <a href="/tags/{{ tag | urlencode }}/" class="mr-1 bg-bg-interactive-strong px-2 py-1 rounded text-text-interactive-strong text-xs post-tag">{{ tag }}</a>
+          <a href="/tags/{{ tag | slugify }}/" class="mr-1 bg-bg-interactive-strong px-2 py-1 rounded text-text-interactive-strong text-xs post-tag">{{ tag }}</a>
         {% endfor %}
       </p>
       {% if post.data.coverImage %}

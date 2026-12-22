@@ -45,6 +45,16 @@ External links open in a new tab globally (`external-links.js`, from `base.njk`)
 `target="_blank"` must still set `rel="noopener noreferrer"` itself
 (`tests/unit/content-guards.test.js`).
 
+## Tag URLs
+
+Tag pages live at `/tags/{{ tag | slugify }}/`, and every tag link uses the
+same filter; two tags with one slug fail the build (duplicate permalink).
+Pre-#530 pages were published at the raw name (`/tags/machine%20learning/`).
+`src/tags/tag-redirect.njk` keeps each such URL alive as a stub: it sets
+`redirectTo`, which makes `base.njk` emit a meta refresh, point canonical,
+`og:url` and the JSON-LD `url` at the target, and mark the page `noindex`.
+Stubs are excluded from collections, so the sitemap lists only slugs.
+
 ## Content-Security-Policy (`base.njk`)
 
 - **`script-src` has no `'unsafe-inline'`**: no inline script or `on*=`

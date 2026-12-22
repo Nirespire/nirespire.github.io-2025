@@ -23,20 +23,28 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
+  {#- A page that sets `redirectTo` (src/tags/tag-redirect.njk) is a stub
+      standing in for a moved URL: GitHub Pages cannot send a 301, so it
+      refreshes to the target, names it as canonical, and is noindex. #}
+  {%- set canonicalUrl = (redirectTo or page.url) | absoluteUrl("https://sanjaynair.me") %}
+  {%- if redirectTo %}
+  <meta http-equiv="refresh" content="0; url={{ redirectTo }}">
+  {%- endif %}
+
   <!-- Primary Meta Tags -->
   <title>{{ title }}{{ " | " if title }}Sanjay Nair - Software Engineering Leader</title>
   <meta name="title" content="{{ title }}{{ " | " if title }}Sanjay Nair - Software Engineering Leader">
   <meta name="description" content="{{ description or "Software engineering leader based in Atlanta, Georgia, sharing insights on leadership, technology, and software development." }}">
   <meta name="author" content="Sanjay Nair">
   <meta name="keywords" content="software engineering, leadership, technology, {{ tags if tags else "web development, software development, engineering management" }}">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="{{ "noindex, follow" if redirectTo else "index, follow" }}">
   <meta name="language" content="English">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="{% if layout === "layouts/post.njk" %}article{% else %}website{% endif %}">
   {% if layout === "layouts/post.njk" %}<meta property="article:published_time" content="{{ page.date | date("yyyy-MM-dd") }}">
   <meta property="article:author" content="Sanjay Nair">{% endif %}
-  <meta property="og:url" content="{{ page.url | absoluteUrl("https://sanjaynair.me") }}">
+  <meta property="og:url" content="{{ canonicalUrl }}">
   <meta property="og:title" content="{{ title }}{{ " | " if title }}Sanjay Nair">
   <meta property="og:description" content="{{ description or "Software engineering leader based in Atlanta, Georgia, sharing insights on leadership, technology, and software development." }}">
   <meta property="og:image" content="{{ (coverImage or "/assets/images/profile.png") | absoluteUrl("https://sanjaynair.me") }}">
@@ -59,7 +67,7 @@
   <link rel="preload" href="/assets/css/tailwind-built.css" as="style">
 
   <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
-  <link rel="canonical" href="{{ page.url | absoluteUrl("https://sanjaynair.me") }}">
+  <link rel="canonical" href="{{ canonicalUrl }}">
   <link rel="stylesheet" href="/assets/css/tailwind-built.css">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 
@@ -74,7 +82,7 @@
     {
       "@context": "https://schema.org",
       "@type": "{% if layout === "layouts/post.njk" %}BlogPosting{% else %}WebSite{% endif %}",
-      "url": {{ page.url | absoluteUrl("https://sanjaynair.me") | jsonString | safe }},
+      "url": {{ canonicalUrl | jsonString | safe }},
       "name": {{ ((title + " | " + "Sanjay Nair") if title else "Sanjay Nair") | jsonString | safe }},
       "description": {{ (description or "Software engineering leader based in Atlanta, Georgia, sharing insights on leadership, technology, and software development.") | jsonString | safe }}
       {% if layout === "layouts/post.njk" %},
