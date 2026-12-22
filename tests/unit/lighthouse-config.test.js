@@ -124,6 +124,28 @@ test('every audited URL is asserted on LCP and responsive images', () => {
   }
 });
 
+// #533: nothing asserted on JavaScript cost. /blog/ reached 329 ms of total
+// blocking time unflagged, because main-thread work only showed through the
+// warn-level performance score. Script bytes gate the PR; TBT is timing-based,
+// so like LCP it only has to be asserted, at any level, on every URL.
+test('every audited URL is asserted on script weight and total blocking time', () => {
+  const matrix = config.ci.assert.assertMatrix;
+  for (const url of urls) {
+    const pathname = new URL(url).pathname;
+    const matching = matrix.filter((entry) =>
+      new RegExp(entry.matchingUrlPattern).test(`http://localhost${pathname}`)
+    );
+    assert.ok(
+      matching.some((entry) => entry.assertions['resource-summary:script:size']?.[0] === 'error'),
+      `${pathname} has no error-level "resource-summary:script:size" budget`
+    );
+    assert.ok(
+      matching.some((entry) => 'total-blocking-time' in entry.assertions),
+      `${pathname} has no "total-blocking-time" assertion — main-thread regressions go unseen`
+    );
+  }
+});
+
 test('scores are averaged over more than one run', () => {
   assert.ok(
     config.ci.collect.numberOfRuns > 1,
