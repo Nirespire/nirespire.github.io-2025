@@ -31,17 +31,20 @@ function walk(dir: string): string[] {
   });
 }
 
+// Every built file outside the wedding archive, which is frozen, vendored
+// markup served as-is.
+function siteFiles(): string[] {
+  return walk(SITE).filter((file) => !file.startsWith(path.join(SITE, 'archive')));
+}
+
 function loadPages(): Page[] {
-  return (
-    walk(SITE)
-      // The wedding archive is frozen, vendored markup served as-is.
-      .filter((file) => file.endsWith('.html') && !file.startsWith(path.join(SITE, 'archive')))
-      .map((file) => {
-        const rel = path.relative(SITE, file).split(path.sep).join('/');
-        const url = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
-        return { file: rel, url, html: fs.readFileSync(file, 'utf8') };
-      })
-  );
+  return siteFiles()
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => {
+      const rel = path.relative(SITE, file).split(path.sep).join('/');
+      const url = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
+      return { file: rel, url, html: fs.readFileSync(file, 'utf8') };
+    });
 }
 
 // Resolve a site-relative path the way GitHub Pages does: the file itself, or
@@ -54,6 +57,17 @@ function resolves(urlPath: string): boolean {
   return fs.existsSync(path.join(target, 'index.html'));
 }
 
+// Remove HTML comments, repeating until none remain so a comment split around
+// another (`<!-<!-- -->-`) cannot leave a new `<!--` behind.
+function stripComments(html: string): string {
+  let previous: string;
+  do {
+    previous = html;
+    html = html.replace(/<!--[\s\S]*?-->/g, '');
+  } while (html !== previous);
+  return html;
+}
+
 function attr(tag: string, name: string): string | undefined {
   const match = new RegExp(`\\s${name}="([^"]*)"`).exec(tag);
   return match?.[1];
@@ -61,6 +75,28 @@ function attr(tag: string, name: string): string | undefined {
 
 function tags(html: string, name: string): string[] {
   return html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? [];
+}
+
+// The page's meta CSP as directive -> sources.
+function cspDirectives(url: string, html: string): Map<string, string[]> {
+  const csp = tags(html, 'meta').find(
+    (tag) => attr(tag, 'http-equiv') === 'Content-Security-Policy'
+  );
+  expect(csp, `${url} has a CSP`).toBeTruthy();
+  return new Map(
+    (attr(csp as string, 'content') ?? '')
+      .split(';')
+      .map((directive) => directive.trim().split(/\s+/))
+      .filter((parts): parts is [string, ...string[]] => Boolean(parts[0]))
+      .map(([name, ...sources]) => [name, sources])
+  );
+}
+
+// A redirect stub (src/tags/tag-redirect.njk) keeps a moved URL alive with a
+// meta refresh, because GitHub Pages cannot send a 301. Returns its target.
+function redirectTarget(html: string): string | undefined {
+  const refresh = tags(html, 'meta').find((tag) => attr(tag, 'http-equiv') === 'refresh');
+  return refresh && /url=(\S+)/.exec(attr(refresh, 'content') ?? '')?.[1];
 }
 
 test.describe('Built site contract', () => {
@@ -97,9 +133,19 @@ test.describe('Built site contract', () => {
         `${url} description`
       ).toBeTruthy();
 
+      // A page is its own canonical; a redirect stub names its target
+      // instead, which must exist, and keeps itself out of the index.
+      const target = redirectTarget(html);
       const canonicals = tags(html, 'link').filter((tag) => attr(tag, 'rel') === 'canonical');
       expect(canonicals, `${url} should have one canonical link`).toHaveLength(1);
-      expect(attr(canonicals[0], 'href'), `${url} canonical`).toBe(new URL(url, ORIGIN).toString());
+      expect(attr(canonicals[0], 'href'), `${url} canonical`).toBe(
+        new URL(target ?? url, ORIGIN).toString()
+      );
+      if (target) {
+        expect(resolves(target), `${url} redirects to missing ${target}`).toBe(true);
+        const robots = tags(html, 'meta').find((tag) => attr(tag, 'name') === 'robots');
+        expect(robots && attr(robots, 'content'), `${url} robots`).toContain('noindex');
+      }
     }
   });
 
@@ -145,19 +191,70 @@ test.describe('Built site contract', () => {
     expect(missing).toEqual([]);
   });
 
+  // /blog/ once inlined every post's full text for search: 332 KB of HTML, 96%
+  // of it corpus (#516). The corpus now lives in /blog/search-index.json; this
+  // keeps it from creeping back. Raw bytes, because Lighthouse's document budget
+  // counts gzipped transfer and only trips at ~3x the raw size (#517).
+  test('the blog listing stays light: no inline search corpus', () => {
+    const blog = pages.find((p) => p.url === '/blog/');
+    expect(blog, 'the build emitted /blog/').toBeTruthy();
+    const { html } = blog as Page;
+    expect(html, '/blog/ must not inline post bodies').not.toMatch(/\sdata-content=/);
+    expect(Buffer.byteLength(html), '/blog/index.html raw bytes').toBeLessThan(150_000);
+    const index = JSON.parse(fs.readFileSync(path.join(SITE, 'blog', 'search-index.json'), 'utf8'));
+    expect(index.length, 'the search index has an entry per listed post').toBe(
+      tags(html, 'article').length
+    );
+  });
+
+  // #534: passing through all of src/assets/css shipped the uncompiled
+  // Tailwind source next to the built stylesheet. Like `unreferenced-images`
+  // for images, every stylesheet and script the build publishes must be
+  // loaded by some page.
+  test('every built stylesheet and script is referenced by a page', () => {
+    const referenced = new Set(
+      pages.flatMap(({ html }) =>
+        [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)]
+          .map((match) => match[1])
+          .filter((ref) => ref.startsWith('/') && !ref.startsWith('//'))
+          .map((ref) => decodeURIComponent(new URL(ref, ORIGIN).pathname))
+      )
+    );
+    const assets = ['assets/css', 'assets/js'].flatMap((dir) =>
+      walk(path.join(SITE, dir)).map(
+        (file) => '/' + path.relative(SITE, file).split(path.sep).join('/')
+      )
+    );
+    expect(assets.length).toBeGreaterThan(0);
+    expect(assets.filter((asset) => !referenced.has(asset))).toEqual([]);
+  });
+
+  // #530: tag pages published at their raw names (/tags/machine%20learning/),
+  // and URLs with spaces break when pasted as plain text. Pages are lowercase
+  // slugs; asset filenames (eleventy-img hashes, imported post images) may
+  // carry capitals but never anything that needs percent-encoding. Only the
+  // redirect stubs left at the old tag URLs are exempt.
+  test('every built path is URL-safe and every page path a lowercase slug', () => {
+    const bad = siteFiles()
+      .map((file) => path.relative(SITE, file).split(path.sep).join('/'))
+      .filter((rel) => {
+        if (rel.endsWith('.html')) {
+          if (redirectTarget(fs.readFileSync(path.join(SITE, rel), 'utf8'))) return false;
+          return !/^[a-z0-9._/-]+$/.test(rel);
+        }
+        return !/^[A-Za-z0-9._/-]+$/.test(rel);
+      });
+    expect(bad).toEqual([]);
+
+    const sitemap = fs.readFileSync(path.join(SITE, 'sitemap.xml'), 'utf8');
+    const tagLocs = [...sitemap.matchAll(/<loc>([^<]*\/tags\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+    expect(tagLocs.length, 'sitemap lists tag pages').toBeGreaterThan(1);
+    expect(tagLocs.filter((loc) => /%20|\s/.test(loc))).toEqual([]);
+  });
+
   test('the CSP allows every external script and frame a page loads', () => {
     for (const { url, html } of pages) {
-      const csp = tags(html, 'meta').find(
-        (tag) => attr(tag, 'http-equiv') === 'Content-Security-Policy'
-      );
-      expect(csp, `${url} has a CSP`).toBeTruthy();
-      const directives = new Map(
-        (attr(csp as string, 'content') ?? '')
-          .split(';')
-          .map((directive) => directive.trim().split(/\s+/))
-          .filter((parts) => parts[0])
-          .map(([name, ...sources]) => [name, sources])
-      );
+      const directives = cspDirectives(url, html);
       const checks: [string, string][] = [
         ['script', 'script-src'],
         ['iframe', 'frame-src'],
@@ -173,5 +270,38 @@ test.describe('Built site contract', () => {
         }
       }
     }
+  });
+
+  // #529: script-src has no 'unsafe-inline', so the browser blocks inline
+  // executable script. Ratchet both halves: the policy never regains it, and no
+  // page ships script code it would block (it belongs in src/assets/js/).
+  // JSON-LD and application/json blocks are data, which script-src does not
+  // govern. tests/unit/content-guards.test.js checks the templates pre-build.
+  test("script-src has no 'unsafe-inline' and no page needs it", () => {
+    const DATA_TYPES = ['application/ld+json', 'application/json'];
+    const problems: string[] = [];
+    for (const { url, html: page } of pages) {
+      expect(cspDirectives(url, page).get('script-src'), `${url} script-src`).not.toContain(
+        "'unsafe-inline'"
+      );
+      // Comments are inert, and base.njk's JSON-LD comment mentions <script>.
+      const html = stripComments(page);
+      for (const tag of tags(html, 'script')) {
+        if (attr(tag, 'src') !== undefined) continue;
+        if (!DATA_TYPES.includes(attr(tag, 'type') ?? '')) problems.push(`${url}: inline ${tag}`);
+      }
+      // Attribute names only, so prose inside a value (the /blog/ search index
+      // in data-content) cannot match.
+      for (const tag of html.match(/<[a-z][\w-]*\b[^>]*>/gi) ?? []) {
+        for (const [, name, dq, sq, bare] of tag.matchAll(
+          /\s([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g
+        )) {
+          const value = dq ?? sq ?? bare ?? '';
+          if (/^on/i.test(name)) problems.push(`${url}: event handler ${name} in ${tag}`);
+          if (/^\s*javascript:/i.test(value)) problems.push(`${url}: javascript: URL in ${tag}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
   });
 });

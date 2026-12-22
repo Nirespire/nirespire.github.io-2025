@@ -1,5 +1,7 @@
 'use strict';
 
+const markdownIt = require('markdown-it');
+
 // Pure, unit-testable Eleventy filter implementations. Registered in
 // `.eleventy.js`; kept here so their logic can be exercised directly in
 // `tests/unit/eleventy-filters.test.js` instead of only through a full build.
@@ -120,12 +122,47 @@ function split(str, separator) {
 // therefore emitted as \uXXXX escapes — invisible to a JSON parser, which
 // decodes them back to the original characters, but inert to an HTML parser.
 // U+2028/U+2029 are escaped too so the block stays valid when read as JS.
-function jsonString(value) {
-  const str = value === null || value === undefined ? '' : String(value);
-  return JSON.stringify(str).replace(
+function escapeJsonForHtml(json) {
+  return json.replace(
     /[<>&\u2028\u2029]/g,
     (ch) => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0')
   );
 }
 
-module.exports = { wordcount, readingTime, formatDate, split, jsonString };
+function jsonString(value) {
+  const str = value === null || value === undefined ? '' : String(value);
+  return escapeJsonForHtml(JSON.stringify(str));
+}
+
+// Encode any value (array, object, number…) as JSON for an inline
+// <script type="application/json"> data block, with the same HTML-safe
+// escaping as jsonString. Nunjucks' `dump` is a bare JSON.stringify, so
+// `| dump | safe` there lets a `</script>` in the data end the block (#531).
+function jsonValue(value) {
+  return escapeJsonForHtml(JSON.stringify(value === undefined ? null : value));
+}
+
+// Render Markdown that arrives from a third-party API — the Raindrop "My
+// note" text, committed to main by a bot with no review (#528). Posts are
+// reviewed and render through the html-enabled library in `.eleventy.js`;
+// remote text must not: with `html: false` any tag in a note is escaped
+// rather than shipped, so its output is safe to mark `| safe`. markdown-it's
+// link validator still drops `javascript:` and `data:` hrefs.
+const untrustedMarkdown = markdownIt({ html: false, breaks: true, linkify: true });
+
+function renderUntrustedMarkdown(str) {
+  if (typeof str !== 'string') {
+    return '';
+  }
+  return untrustedMarkdown.render(str);
+}
+
+module.exports = {
+  wordcount,
+  readingTime,
+  formatDate,
+  split,
+  jsonString,
+  jsonValue,
+  renderUntrustedMarkdown,
+};

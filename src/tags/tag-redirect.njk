@@ -1,0 +1,36 @@
+---js
+{
+  // Tag pages moved from the raw tag name (/tags/machine learning/, published
+  // as %20 URLs) to its slug (/tags/machine-learning/), #530. GitHub Pages has
+  // no redirects, so every tag whose name differs from its slug keeps a stub
+  // at the old path that refreshes to the new one. Single-word tags already
+  // live at their slug and get no stub (it would collide with the real page).
+  pagination: {
+    data: "collections",
+    size: 1,
+    alias: "tagName",
+    // `this` holds Eleventy's universal filters, so this is the same
+    // `slugify` that builds the tag.njk permalink and every tag link.
+    before(tags) {
+      const reserved = ["all", "nav", "post", "posts", "tagList", "blog"];
+      return tags.filter((tag) => !reserved.includes(tag) && tag !== this.slugify(tag));
+    },
+  },
+  permalink: "/tags/{{ tagName }}/",
+  // Off the sitemap and every collection: the old URL is not a page.
+  eleventyExcludeFromCollections: true,
+  layout: "layouts/base.njk",
+  eleventyComputed: {
+    title: "Posts tagged with '{{ tagName }}'",
+    description: "This tag page has moved to /tags/{{ tagName | slugify }}/.",
+    redirectTo: "/tags/{{ tagName | slugify }}/",
+  },
+}
+---
+
+<h1 class="text-3xl font-bold mb-12 text-center">This tag page has moved</h1>
+
+<p class="text-center">
+  Posts tagged with '{{ tagName }}' now live at
+  <a href="/tags/{{ tagName | slugify }}/" class="text-accent hover:underline">/tags/{{ tagName | slugify }}/</a>.
+</p>

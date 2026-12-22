@@ -43,7 +43,7 @@ title: Home
       Tags:
       {% for tag in latestPost.data.tags %}
       {% if tag !== "blog" %}
-      <a href="/tags/{{ tag | urlencode }}/"
+      <a href="/tags/{{ tag | slugify }}/"
         class="mr-1 bg-bg-interactive-strong px-2 py-1 rounded text-text-interactive-strong text-xs post-tag hover:opacity-90">{{ tag }}</a>
       {% endif %}
       {% endfor %}
@@ -78,7 +78,7 @@ title: Home
     <p class="read-note-teaser mt-1 text-sm">
       <a href="/reads" class="text-accent hover:underline">
         <span class="font-semibold">✎ My note:</span>
-        {{ article.note | renderMarkdown | striptags | truncate(100) }}
+        {{ article.note | renderUntrustedMarkdown | striptags | truncate(100) }}
       </a>
     </p>
     {% endif %}

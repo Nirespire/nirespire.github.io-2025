@@ -38,11 +38,13 @@ function isSiteWide(file) {
 }
 
 // Pick any one built tag page as a representative sample for tag-template changes.
+// Tag pages live at their slug; a directory whose name is not a slug (e.g.
+// `machine learning`) is a redirect stub left at a pre-#530 URL, not a tag page.
 function representativeTagRoute(siteDir) {
   if (!siteDir) return null;
   try {
     const entries = fs.readdirSync(path.join(siteDir, 'tags'), { withFileTypes: true });
-    const tag = entries.find((entry) => entry.isDirectory());
+    const tag = entries.find((entry) => entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name));
     return tag ? { label: `Tag: ${tag.name}`, path: `/tags/${tag.name}/` } : null;
   } catch {
     return null;

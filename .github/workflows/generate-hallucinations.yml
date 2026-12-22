@@ -22,8 +22,12 @@ jobs:
     timeout-minutes: 15
     environment: github-pages
     steps:
+      # ref: main, not the pushing commit: a run queued behind another in
+      # content-updates must start from what that run pushed, or its
+      # hallucinations.json conflicts on rebase (#513).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: main
           persist-credentials: false
 
       - name: Setup Node.js
@@ -67,12 +71,22 @@ jobs:
             echo "changes_made=false" >> $GITHUB_OUTPUT
           else
             git commit -m "chore: update blog hallucinations"
-            # main moves during generation (merge bursts); rebase and retry
+            # main moves during generation (merge bursts); rebase and retry.
+            # A rebase that stops on a conflict means main already carries a
+            # newer hallucinations.json: abort it (a rebase left mid-conflict
+            # fails every later attempt) and keep main's output.
             pushed=false
             for i in 1 2 3; do
-              if git pull --rebase origin main && git push; then
-                pushed=true
-                break
+              if git pull --rebase origin main; then
+                if git push; then
+                  pushed=true
+                  break
+                fi
+              elif [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
+                git rebase --abort
+                echo "::notice::hallucinations.json changed on main during generation; keeping main's newer output"
+                echo "changes_made=false" >> $GITHUB_OUTPUT
+                exit 0
               fi
               sleep $((i * 3))
             done

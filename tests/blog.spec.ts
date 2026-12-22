@@ -23,6 +23,34 @@ test.describe('Blog index search', () => {
     await expect.poll(async () => await posts.locator('visible=true').count()).toBe(total);
   });
 
+  // Body text is not in the page: it comes from /blog/search-index.json,
+  // fetched on first use (#516). A phrase only a post body holds must still
+  // find that post.
+  test('matches post body text from the lazily fetched index', async ({ page }) => {
+    await page.goto('/blog/');
+    const response = await page.request.get('/blog/search-index.json');
+    const entries: { url: string; content: string }[] = await response.json();
+    const posts = page.locator('.blog-post');
+    const titles = (await posts.locator('.post-title').allInnerTexts()).join(' ').toLowerCase();
+    const target = entries[entries.length - 1];
+    const phrase = target.content
+      .split(/\s+/)
+      .filter((word) => /^[a-z]{9,}$/.test(word))
+      .find(
+        (word) =>
+          !titles.includes(word) && entries.filter((e) => e.content.includes(word)).length === 1
+      );
+    expect(phrase, 'a word unique to one post body').toBeTruthy();
+
+    await page.getByLabel('Search posts').fill(phrase as string);
+
+    await expect.poll(async () => await posts.locator('visible=true').count()).toBe(1);
+    await expect(posts.locator('visible=true').locator('a').first()).toHaveAttribute(
+      'href',
+      target.url
+    );
+  });
+
   test('hides every post when nothing matches', async ({ page }) => {
     await page.goto('/blog/');
 

@@ -1,7 +1,15 @@
 const markdownIt = require('markdown-it');
 const pluginRss = require('@11ty/eleventy-plugin-rss').rssPlugin;
 const { eleventyImageTransformPlugin } = require('@11ty/eleventy-img');
-const { wordcount, readingTime, formatDate, split, jsonString } = require('./src/_lib/filters');
+const {
+  wordcount,
+  readingTime,
+  formatDate,
+  split,
+  jsonString,
+  jsonValue,
+  renderUntrustedMarkdown,
+} = require('./src/_lib/filters');
 const { IMAGE_WIDTHS, IMAGE_SIZES } = require('./scripts/image-budgets');
 
 module.exports = function (eleventyConfig) {
@@ -81,18 +89,15 @@ module.exports = function (eleventyConfig) {
 
   eleventyConfig.setLibrary('md', markdownLibrary);
 
-  // Render an arbitrary markdown string to HTML (reuses the configured lib).
-  // Used for Raindrop-authored notes on the reads pages.
-  eleventyConfig.addFilter('renderMarkdown', (str) => {
-    if (typeof str !== 'string') {
-      return '';
-    }
-    return markdownLibrary.render(str);
-  });
+  // Render a remote markdown string (Raindrop notes) to HTML. Deliberately not
+  // the html-enabled library above: see renderUntrustedMarkdown (#528).
+  eleventyConfig.addFilter('renderUntrustedMarkdown', renderUntrustedMarkdown);
 
-  // Copy assets with cache busting
+  // Copy assets with cache busting. Only the compiled stylesheet ships:
+  // styles.css is the Tailwind source (`@import`, `@source`, `@theme`), which
+  // no browser can use and no page references (#534).
   eleventyConfig.addPassthroughCopy({
-    'src/assets/css': 'assets/css',
+    'src/assets/css/tailwind-built.css': 'assets/css/tailwind-built.css',
     'src/assets/images': 'assets/images',
     'src/assets/js': 'assets/js',
   });
@@ -150,6 +155,7 @@ module.exports = function (eleventyConfig) {
   // Schema.org JSON-LD block in base.njk. Used with `| safe`, because HTML
   // autoescaping is the wrong escaper for a JSON document — see the filter.
   eleventyConfig.addFilter('jsonString', jsonString);
+  eleventyConfig.addFilter('jsonValue', jsonValue);
 
   eleventyConfig.addFilter('wordcount', wordcount);
   eleventyConfig.addFilter('readingTime', readingTime);

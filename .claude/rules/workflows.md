@@ -33,7 +33,10 @@ undocumented for two months, #475).
   `lighthouserc.json`. Resource-weight budgets and the accessibility,
   best-practices and SEO scores (checklists, near-deterministic) are errors;
   the performance score, LCP and `uses-responsive-images` are warnings
-  (timing-based, flaky on shared runners). Before editing the assert matrix,
+  (timing-based, flaky on shared runners). Since a warning cannot fail the
+  check, `scripts/lighthouse-summary.js` writes each URL's scores, LCP and
+  document size to the job summary and the reports upload as the
+  `lighthouse-reports` artifact (#518). Before editing the assert matrix,
   read `docs/decisions/0002-lighthouse-assertion-traps.md`.
 - `.github/workflows/pr-previews.yml` — screenshots of changed pages
   (`capture-previews.js` + `resolve-changed-routes.js`), uploaded as assets of
@@ -45,7 +48,9 @@ undocumented for two months, #475).
 - `.github/workflows/update-webmentions.yml` — daily webmention fetch; commits
   and redeploys on any diff, hence byte-stable output.
 - `.github/workflows/generate-hallucinations.yml` — regenerates
-  `hallucinations.json`.
+  `hallucinations.json` on post pushes to `main`. It checks out `ref: main`
+  (a queued run must start from the previous run's push) and aborts a
+  conflicting rebase rather than retrying it (`workflow-push-main`, #513).
 - `.github/workflows/dependabot-automerge.yml` — approves minor/patch
   Dependabot PRs and queues auto-merge once checks pass. Needs repo settings
   only a person can flip ([README](../../README.md#dependabot-auto-merge));
@@ -64,7 +69,10 @@ undocumented for two months, #475).
 ## Conventions (each guarded by a unit test)
 
 - Every `uses:` is pinned to a full commit SHA with a `# vN` comment
-  (Dependabot's `github-actions` ecosystem bumps both); never a bare tag.
+  (Dependabot's `github-actions` ecosystem bumps both); never a bare tag. One
+  action, one SHA across workflows and `.github/actions/*`, and `dependabot.yml`
+  must list each composite's directory — `"/"` scans only `workflows/`
+  (`action-pins`, #512).
 - Every `actions/checkout` sets `persist-credentials: false`, so no token sits
   in `.git/config` while `npm ci` runs install scripts. Jobs that push
   authenticate git inside their push step only, via

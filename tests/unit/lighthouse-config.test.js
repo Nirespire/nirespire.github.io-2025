@@ -2,6 +2,9 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+// The library behind Eleventy's built-in `slugify` filter, with its options:
+// tag pages are published at `/tags/{{ tag | slugify }}/` (#530).
+const slugify = (tag) => require('@sindresorhus/slugify').default(tag, { decamelize: false });
 
 const repoRoot = path.join(__dirname, '..', '..');
 const config = JSON.parse(fs.readFileSync(path.join(repoRoot, 'lighthouserc.json'), 'utf8'));
@@ -26,8 +29,9 @@ function postTags() {
 
 // The source files Eleventy could build an audited URL from: a post markdown
 // file, a sibling template, or a directory-index template. A tag page comes
-// from the paginated src/tags/tag.njk, but only while some post still carries
-// the tag — otherwise there is no page and Lighthouse audits the 404.
+// from the paginated src/tags/tag.njk, at the tag's slug, but only while some
+// post still carries the tag — otherwise there is no page and Lighthouse
+// audits the 404.
 function sourcesFor(url) {
   const slug = decodeURIComponent(new URL(url).pathname)
     .replace(/\/index\.html$/, '')
@@ -37,7 +41,9 @@ function sourcesFor(url) {
   }
   const tag = slug.match(/^tags\/(.+)$/);
   if (tag) {
-    return postTags().has(tag[1]) ? [path.join(repoRoot, 'src', 'tags', 'tag.njk')] : [];
+    return [...postTags()].some((t) => slugify(t) === tag[1])
+      ? [path.join(repoRoot, 'src', 'tags', 'tag.njk')]
+      : [];
   }
   return [
     path.join(repoRoot, 'src', `${slug}.md`),
@@ -84,15 +90,20 @@ test('a tag page and /reads/ are among the audited URLs', () => {
 });
 
 // The page-weight budgets, not just LCP and responsive images, must cover
-// every audited URL.
-test('every audited URL is held to the image and document weight budgets', () => {
+// every audited URL. #532: the /blog/ entry silently lacked the stylesheet
+// budget the general entry carried (trap 1 in decision 0002).
+test('every audited URL is held to the image, stylesheet and document weight budgets', () => {
   const matrix = config.ci.assert.assertMatrix;
   for (const url of urls) {
     const pathname = new URL(url).pathname;
     const matching = matrix.filter((entry) =>
       new RegExp(entry.matchingUrlPattern).test(`http://localhost${pathname}`)
     );
-    for (const audit of ['resource-summary:image:size', 'resource-summary:document:size']) {
+    for (const audit of [
+      'resource-summary:image:size',
+      'resource-summary:stylesheet:size',
+      'resource-summary:document:size',
+    ]) {
       assert.ok(
         matching.some((entry) => entry.assertions[audit]?.[0] === 'error'),
         `${pathname} has no error-level "${audit}" budget`
@@ -116,6 +127,28 @@ test('every audited URL is asserted on LCP and responsive images', () => {
           `precisely because that matrix entry lacked one`
       );
     }
+  }
+});
+
+// #533: nothing asserted on JavaScript cost. /blog/ reached 329 ms of total
+// blocking time unflagged, because main-thread work only showed through the
+// warn-level performance score. Script bytes gate the PR; TBT is timing-based,
+// so like LCP it only has to be asserted, at any level, on every URL.
+test('every audited URL is asserted on script weight and total blocking time', () => {
+  const matrix = config.ci.assert.assertMatrix;
+  for (const url of urls) {
+    const pathname = new URL(url).pathname;
+    const matching = matrix.filter((entry) =>
+      new RegExp(entry.matchingUrlPattern).test(`http://localhost${pathname}`)
+    );
+    assert.ok(
+      matching.some((entry) => entry.assertions['resource-summary:script:size']?.[0] === 'error'),
+      `${pathname} has no error-level "resource-summary:script:size" budget`
+    );
+    assert.ok(
+      matching.some((entry) => 'total-blocking-time' in entry.assertions),
+      `${pathname} has no "total-blocking-time" assertion — main-thread regressions go unseen`
+    );
   }
 });
 
@@ -145,5 +178,23 @@ test('every audited URL hard-fails on accessibility, best-practices and SEO', ()
         `${pathname} has no error-level "${key}" assertion — a regression there would pass CI`
       );
     }
+  }
+});
+
+// resource-summary:document:size counts *transfer* bytes, and the staticDistDir
+// server gzips HTML at ~3.3x. The old 400/500 KB budgets therefore bound only at
+// ~1.3-1.6 MB of raw HTML, and /blog/ grew to 332 KB raw unnoticed (#516, #517).
+// Budgets are compressed bytes sized to current pages plus headroom; this keeps
+// them from drifting back to raw-looking numbers.
+const DOCUMENT_BUDGET_CEILING = 150000;
+test('document budgets are sized in compressed bytes', () => {
+  for (const entry of config.ci.assert.assertMatrix) {
+    const budget = entry.assertions['resource-summary:document:size']?.[1]?.maxNumericValue;
+    assert.ok(
+      typeof budget === 'number' && budget <= DOCUMENT_BUDGET_CEILING,
+      `${entry.matchingUrlPattern}: document budget ${budget} exceeds ` +
+        `${DOCUMENT_BUDGET_CEILING} — Lighthouse measures gzipped transfer, so that ` +
+        `would only trip at roughly 3x the raw HTML (docs/decisions/0002-lighthouse-assertion-traps.md)`
+    );
   }
 });

@@ -26,7 +26,7 @@ test.describe('LLM Copy Functionality', () => {
     await page.goto('/blog/2025-07-10-genai-for-leaders/');
 
     // Check that the copy button exists
-    const copyButton = page.locator('button[onclick*="copyToClipboard"]');
+    const copyButton = page.locator('button[data-copy-target]');
     await expect(copyButton).toBeVisible();
     await expect(copyButton).toHaveText('Copy for LLM');
 
@@ -59,7 +59,7 @@ test.describe('LLM Copy Functionality', () => {
     await page.goto('/blog/2025-07-10-genai-for-leaders/');
 
     // Click the copy button
-    const copyButton = page.locator('button[onclick*="copyToClipboard"]');
+    const copyButton = page.locator('button[data-copy-target]');
     await copyButton.click();
 
     // Should show error feedback
@@ -84,7 +84,7 @@ test.describe('LLM Copy Functionality', () => {
     await page.goto('/blog/2025-05-09-coding-with-copilot/');
 
     // Click the copy button
-    const copyButton = page.locator('button[onclick*="copyToClipboard"]');
+    const copyButton = page.locator('button[data-copy-target]');
     await copyButton.click();
 
     // Wait for the success feedback
@@ -130,7 +130,7 @@ test.describe('LLM Copy Functionality', () => {
 
     await page.goto('/blog/2025-07-10-genai-for-leaders/');
 
-    await page.locator('button[onclick*="copyToClipboard"]').click();
+    await page.locator('button[data-copy-target]').click();
 
     const liveRegion = page.locator('#llm-copy-live-region');
     await expect(liveRegion).toHaveAttribute('aria-live', 'polite');
@@ -152,7 +152,7 @@ test.describe('LLM Copy Functionality', () => {
     // Navigate to a blog post
     await page.goto('/blog/2025-07-10-genai-for-leaders/');
 
-    const copyButton = page.locator('button[onclick*="copyToClipboard"]');
+    const copyButton = page.locator('button[data-copy-target]');
     await expect(copyButton).toBeVisible();
 
     // Click multiple times rapidly
