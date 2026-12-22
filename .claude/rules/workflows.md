@@ -28,6 +28,11 @@ undocumented for two months, #475).
   the tested one, deploy to Pages. `static/CNAME` re-pins the custom domain
   every deploy (`tests/unit/custom-domain.test.js`); the one-time setting is in
   the [README](../../README.md#hosting-and-custom-domain).
+- `.github/workflows/deploy-backstop.yml` — every six hours, dispatches
+  `deploy.yml` if it has no run for `main`'s HEAD. A push or merge made with
+  `GITHUB_TOKEN` starts no workflow (#544): a job that pushes must dispatch
+  `deploy.yml` itself, and an auto-merge waits for this
+  (`workflow-deploy-dispatch`).
 - `.github/workflows/pr-test.yml` — `verify` on every PR.
 - `.github/workflows/lighthouse.yml` — Lighthouse CI on every PR, thresholds in
   `lighthouserc.json`. Resource-weight budgets and the accessibility,
@@ -54,7 +59,8 @@ undocumented for two months, #475).
 - `.github/workflows/dependabot-automerge.yml` — approves minor/patch
   Dependabot PRs and queues auto-merge once checks pass. Needs repo settings
   only a person can flip ([README](../../README.md#dependabot-auto-merge));
-  without them it warns rather than fails.
+  without them it warns rather than fails. Its merges deploy through
+  `deploy-backstop.yml`.
 - `.github/workflows/claude-code-review.yml` — Claude review on PRs, skipped
   for bot authors (`github.event.pull_request.user.type != 'Bot'`). Keep that
   guard: `docs/decisions/0003-review-workflow-skips-bots.md`.

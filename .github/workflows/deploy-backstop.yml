@@ -1,0 +1,52 @@
+name: Deploy backstop
+
+# A push or merge made with GITHUB_TOKEN starts no workflow, so deploy.yml never
+# sees it. Dependabot auto-merge lands on main that way (#544), and no job can
+# react to it: the `pull_request: closed` event is suppressed for the same
+# reason. A schedule is not, so compare main with what deploy.yml has run for.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: deploy-backstop
+  cancel-in-progress: false
+
+jobs:
+  dispatch-missed-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Deploy main if no run covers its HEAD
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { data: branch } = await github.rest.repos.getBranch({ owner, repo, branch: 'main' });
+            const sha = branch.commit.sha;
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner,
+              repo,
+              workflow_id: 'deploy.yml',
+              head_sha: sha,
+              per_page: 100,
+            });
+            // A failed run counts: GitHub already reports it, and retrying a
+            // broken commit every few hours would not fix it. A cancelled one
+            // never deployed.
+            if (data.workflow_runs.some((run) => run.conclusion !== 'cancelled')) {
+              core.info(`deploy.yml already ran for ${sha}`);
+              return;
+            }
+            core.notice(`No deploy run for ${sha}; dispatching deploy.yml`);
+            await github.rest.actions.createWorkflowDispatch({
+              owner,
+              repo,
+              workflow_id: 'deploy.yml',
+              ref: 'main',
+            });
