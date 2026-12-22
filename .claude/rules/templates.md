@@ -56,6 +56,10 @@ External links open in a new tab globally (handled in `base.njk`). A hardcoded
   links; `fork-on-github` and `sponsor-kofi` on the footer links.
 - Any new third-party origin needs a CSP entry; check the console, not just the
   page.
+- Blog search: `/blog/` inlines only titles and tags; post bodies are in
+  `/blog/search-index.json` (`src/search-index.json.njk`), fetched on first
+  use. Never inline the corpus again — `tests/contract.spec.ts` caps the
+  listing's raw size (#516).
 
 ## Includes (`src/_includes/`)
 

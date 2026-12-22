@@ -145,6 +145,22 @@ test.describe('Built site contract', () => {
     expect(missing).toEqual([]);
   });
 
+  // /blog/ once inlined every post's full text for search: 332 KB of HTML, 96%
+  // of it corpus (#516). The corpus now lives in /blog/search-index.json; this
+  // keeps it from creeping back. Raw bytes, because Lighthouse's document budget
+  // counts gzipped transfer and only trips at ~3x the raw size (#517).
+  test('the blog listing stays light: no inline search corpus', () => {
+    const blog = pages.find((p) => p.url === '/blog/');
+    expect(blog, 'the build emitted /blog/').toBeTruthy();
+    const { html } = blog as Page;
+    expect(html, '/blog/ must not inline post bodies').not.toMatch(/\sdata-content=/);
+    expect(Buffer.byteLength(html), '/blog/index.html raw bytes').toBeLessThan(150_000);
+    const index = JSON.parse(fs.readFileSync(path.join(SITE, 'blog', 'search-index.json'), 'utf8'));
+    expect(index.length, 'the search index has an entry per listed post').toBe(
+      tags(html, 'article').length
+    );
+  });
+
   test('the CSP allows every external script and frame a page loads', () => {
     for (const { url, html } of pages) {
       const csp = tags(html, 'meta').find(
