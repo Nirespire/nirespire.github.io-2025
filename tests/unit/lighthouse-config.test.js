@@ -84,15 +84,20 @@ test('a tag page and /reads/ are among the audited URLs', () => {
 });
 
 // The page-weight budgets, not just LCP and responsive images, must cover
-// every audited URL.
-test('every audited URL is held to the image and document weight budgets', () => {
+// every audited URL. #532: the /blog/ entry silently lacked the stylesheet
+// budget the general entry carried (trap 1 in decision 0002).
+test('every audited URL is held to the image, stylesheet and document weight budgets', () => {
   const matrix = config.ci.assert.assertMatrix;
   for (const url of urls) {
     const pathname = new URL(url).pathname;
     const matching = matrix.filter((entry) =>
       new RegExp(entry.matchingUrlPattern).test(`http://localhost${pathname}`)
     );
-    for (const audit of ['resource-summary:image:size', 'resource-summary:document:size']) {
+    for (const audit of [
+      'resource-summary:image:size',
+      'resource-summary:stylesheet:size',
+      'resource-summary:document:size',
+    ]) {
       assert.ok(
         matching.some((entry) => entry.assertions[audit]?.[0] === 'error'),
         `${pathname} has no error-level "${audit}" budget`
