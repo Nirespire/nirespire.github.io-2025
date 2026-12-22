@@ -30,8 +30,8 @@ undocumented for two months, #475).
   the [README](../../README.md#hosting-and-custom-domain).
 - `.github/workflows/pr-test.yml` — `verify` on every PR.
 - `.github/workflows/lighthouse.yml` — Lighthouse CI on every PR, thresholds in
-  `lighthouserc.json`. Resource-weight budgets and the accessibility,
-  best-practices and SEO scores (checklists, near-deterministic) are errors;
+  `lighthouserc.json`. Resource-weight budgets, `lcp-lazy-loaded` and the
+  accessibility, best-practices and SEO scores (near-deterministic) are errors;
   the performance score, LCP and `uses-responsive-images` are warnings
   (timing-based, flaky on shared runners). Since a warning cannot fail the
   check, `scripts/lighthouse-summary.js` writes each URL's scores, LCP and
