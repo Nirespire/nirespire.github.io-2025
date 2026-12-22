@@ -10,14 +10,16 @@ paths:
 ## Filters (`src/_lib/filters.js`)
 
 Pure implementations registered in `.eleventy.js` — `wordcount`, `readingTime`,
-`formatDate`, `split`, `jsonString` — kept separate so they are unit-testable
-without a build (`tests/unit/eleventy-filters.test.js`).
+`formatDate`, `split`, `jsonString`, `jsonValue` — kept separate so they are
+unit-testable without a build (`tests/unit/eleventy-filters.test.js`).
 
 **JSON-LD**: the Schema.org block in `base.njk` is JSON, so Nunjucks' HTML
 autoescaping is the wrong escaper there and corrupts values (`Q&A` →
 `Q&amp;A`). Every value inside it uses `| jsonString | safe`. The filter also
 escapes `< > &` as `\uXXXX`, so a value can neither break the JSON nor close the
-`<script>` early.
+`<script>` early. Whole values in a `type="application/json"` data block (the
+404 quotes) use `| jsonValue | safe`, the same escaping; `| dump` inside any
+`<script>` fails `content-guards`.
 
 ## Images (`eleventyImageTransformPlugin`)
 

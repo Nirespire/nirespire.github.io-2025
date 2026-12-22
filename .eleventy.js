@@ -1,7 +1,14 @@
 const markdownIt = require('markdown-it');
 const pluginRss = require('@11ty/eleventy-plugin-rss').rssPlugin;
 const { eleventyImageTransformPlugin } = require('@11ty/eleventy-img');
-const { wordcount, readingTime, formatDate, split, jsonString } = require('./src/_lib/filters');
+const {
+  wordcount,
+  readingTime,
+  formatDate,
+  split,
+  jsonString,
+  jsonValue,
+} = require('./src/_lib/filters');
 const { IMAGE_WIDTHS, IMAGE_SIZES } = require('./scripts/image-budgets');
 
 module.exports = function (eleventyConfig) {
@@ -150,6 +157,7 @@ module.exports = function (eleventyConfig) {
   // Schema.org JSON-LD block in base.njk. Used with `| safe`, because HTML
   // autoescaping is the wrong escaper for a JSON document — see the filter.
   eleventyConfig.addFilter('jsonString', jsonString);
+  eleventyConfig.addFilter('jsonValue', jsonValue);
 
   eleventyConfig.addFilter('wordcount', wordcount);
   eleventyConfig.addFilter('readingTime', readingTime);

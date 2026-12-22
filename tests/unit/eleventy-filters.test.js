@@ -7,6 +7,7 @@ const {
   formatDate,
   split,
   jsonString,
+  jsonValue,
 } = require('../../src/_lib/filters.js');
 
 test('wordcount counts whitespace-separated words', () => {
@@ -123,4 +124,20 @@ test('jsonString escapes U+2028/U+2029 so the block stays valid as JS', () => {
 test('jsonString renders null and undefined as an empty JSON string', () => {
   assert.strictEqual(jsonString(null), '""');
   assert.strictEqual(jsonString(undefined), '""');
+});
+
+// jsonValue backs inline <script type="application/json"> data blocks (the
+// 404 page's quotes). `| dump | safe` left `<` raw there (#531).
+test('jsonValue neutralizes a </script> inside an array value', () => {
+  const quotes = [{ text: '</script><img src=x onerror=alert(1)>', author: 'A & B' }];
+  const encoded = jsonValue(quotes);
+  assert.ok(!/[<>&]/.test(encoded), 'no raw < > & may reach the HTML parser');
+  assert.deepStrictEqual(JSON.parse(encoded), quotes);
+});
+
+test('jsonValue escapes U+2028/U+2029 and encodes undefined as null', () => {
+  assert.ok(!jsonValue(['a\u2028b']).includes('\u2028'));
+  assert.deepStrictEqual(JSON.parse(jsonValue(['a\u2028b'])), ['a\u2028b']);
+  assert.strictEqual(jsonValue(undefined), 'null');
+  assert.strictEqual(jsonValue(42), '42');
 });

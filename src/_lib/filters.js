@@ -120,12 +120,24 @@ function split(str, separator) {
 // therefore emitted as \uXXXX escapes — invisible to a JSON parser, which
 // decodes them back to the original characters, but inert to an HTML parser.
 // U+2028/U+2029 are escaped too so the block stays valid when read as JS.
-function jsonString(value) {
-  const str = value === null || value === undefined ? '' : String(value);
-  return JSON.stringify(str).replace(
+function escapeJsonForHtml(json) {
+  return json.replace(
     /[<>&\u2028\u2029]/g,
     (ch) => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0')
   );
 }
 
-module.exports = { wordcount, readingTime, formatDate, split, jsonString };
+function jsonString(value) {
+  const str = value === null || value === undefined ? '' : String(value);
+  return escapeJsonForHtml(JSON.stringify(str));
+}
+
+// Encode any value (array, object, number…) as JSON for an inline
+// <script type="application/json"> data block, with the same HTML-safe
+// escaping as jsonString. Nunjucks' `dump` is a bare JSON.stringify, so
+// `| dump | safe` there lets a `</script>` in the data end the block (#531).
+function jsonValue(value) {
+  return escapeJsonForHtml(JSON.stringify(value === undefined ? null : value));
+}
+
+module.exports = { wordcount, readingTime, formatDate, split, jsonString, jsonValue };

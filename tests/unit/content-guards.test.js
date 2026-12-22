@@ -53,3 +53,21 @@ test('every hardcoded target="_blank" link sets rel="noopener noreferrer"', () =
     }
   }
 });
+
+// Nunjucks' `dump` is a bare JSON.stringify: inside a <script> block, marked
+// `| safe`, a `</script>` in the data ends the block early. Any inline JSON
+// (JSON-LD or a data block) must use `jsonString` / `jsonValue`, which escape
+// `< > &` (#531).
+test('no <script> block in a template interpolates data with | dump', () => {
+  const templates = walk(srcDir).filter((file) => file.endsWith('.njk'));
+  assert.ok(templates.length > 0, 'no templates found');
+  for (const file of templates) {
+    const content = fs.readFileSync(file, 'utf8');
+    for (const [block] of content.matchAll(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi)) {
+      assert.ok(
+        !/\|\s*dump\b/.test(block),
+        `${path.relative(repoRoot, file)}: a <script> block uses \`| dump\` — use \`| jsonValue | safe\``
+      );
+    }
+  }
+});
