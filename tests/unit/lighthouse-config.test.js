@@ -205,8 +205,11 @@ test('every audited URL hard-fails on accessibility, best-practices and SEO', ()
 // them from drifting back to raw-looking numbers.
 const DOCUMENT_BUDGET_CEILING = 150000;
 test('document budgets are sized in compressed bytes', () => {
+  // An entry may only tighten one budget for some pages (tag images, #546);
+  // the coverage test above already requires a document budget on every URL.
   for (const entry of config.ci.assert.assertMatrix) {
-    const budget = entry.assertions['resource-summary:document:size']?.[1]?.maxNumericValue;
+    if (!('resource-summary:document:size' in entry.assertions)) continue;
+    const budget = entry.assertions['resource-summary:document:size'][1]?.maxNumericValue;
     assert.ok(
       typeof budget === 'number' && budget <= DOCUMENT_BUDGET_CEILING,
       `${entry.matchingUrlPattern}: document budget ${budget} exceeds ` +
