@@ -2,7 +2,6 @@
 // Mirrored by FEEDBACK_DURATION_MS in tests/llm-copy.spec.ts — keep in sync.
 const LLM_COPY_FEEDBACK_MS = 2000;
 
-// eslint-disable-next-line no-unused-vars -- invoked from inline onclick handlers in templates
 function copyToClipboard(contentId, buttonElement) {
   // Prevent multiple clicks while feedback is active
   if (buttonElement.dataset.copying === 'true') {
@@ -123,3 +122,10 @@ function announceCopyResult(message) {
   region.textContent = '';
   region.textContent = message;
 }
+
+// Wire every copy button declaratively (`data-copy-target="<element id>"`):
+// inline onclick handlers would need 'unsafe-inline' in the CSP's script-src.
+// Loaded with `defer`, so the buttons are already in the DOM.
+document.querySelectorAll('button[data-copy-target]').forEach((button) => {
+  button.addEventListener('click', () => copyToClipboard(button.dataset.copyTarget, button));
+});

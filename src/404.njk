@@ -19,32 +19,4 @@ eleventyExcludeFromCollections: true
 {{ quotes | jsonValue | safe }}
 </script>
 
-<script>
-  (function() {
-    const quotesData = JSON.parse(document.getElementById('quotes-data').textContent);
-    
-    function getRandomQuote() {
-      return quotesData[Math.floor(Math.random() * quotesData.length)];
-    }
-
-    function updateQuote() {
-      const quote = getRandomQuote();
-      const container = document.getElementById('quote-container');
-      // Remove previous content
-      container.innerHTML = '';
-      // Create and append quote text
-      const quoteP = document.createElement('p');
-      quoteP.className = 'mt-8 text-lg';
-      quoteP.textContent = `"${quote.text}"`;
-      container.appendChild(quoteP);
-      // Create and append quote author
-      const authorP = document.createElement('p');
-      authorP.className = 'mt-2 text-base italic';
-      authorP.textContent = `- ${quote.author}`;
-      container.appendChild(authorP);
-    }
-
-    // Update quote when page loads
-    document.addEventListener('DOMContentLoaded', updateQuote);
-  })();
-</script>
+<script src="/assets/js/not-found-quote.js" defer></script>
