@@ -16,16 +16,18 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, closed]
 
+# Read-only by default. `capture` builds the PR's dependency tree with no write
+# scope; `publish` holds the write token and runs no code from the PR (#571).
 permissions:
-  contents: write # manage the pr-previews release + its assets
-  pull-requests: write # create/update the sticky comment
+  contents: read
+  pull-requests: read
 
 concurrency:
   group: pr-previews-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  previews:
+  capture:
     # Skip on close (handled by `cleanup`) and on fork PRs, whose GITHUB_TOKEN is
     # read-only and cannot manage the release or comment — degrade cleanly instead.
     if: >-
@@ -33,6 +35,8 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      count: ${{ steps.routes.outputs.count }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -93,9 +97,35 @@ jobs:
         if: steps.routes.outputs.count != '0'
         run: node scripts/capture-previews.js --routes-file previews-routes.json
 
+      - name: Upload captured previews
+        if: steps.routes.outputs.count != '0'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: previews-output
+          path: previews-output/
+          retention-days: 1
+
+  publish:
+    needs: capture
+    # Also when capture failed after resolving routes, to say so on the PR.
+    if: always() && needs.capture.outputs.count != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # manage the pr-previews release + its assets
+      pull-requests: write # create/update the sticky comment
+    steps:
+      - name: Download captured previews
+        if: needs.capture.outputs.count != '0'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: previews-output
+          path: previews-output
+
       - name: Publish previews to release
         id: publish
-        if: steps.routes.outputs.count != '0'
+        if: needs.capture.result == 'success' && needs.capture.outputs.count != '0'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -159,7 +189,11 @@ jobs:
             const outDir = 'previews-output';
             const files = fs
               .readdirSync(outDir)
-              .filter((f) => f.toLowerCase().endsWith('.png'));
+              // The capture job ran the PR's dependencies, so trust nothing but
+              // plainly named regular files from its artifact.
+              .filter(
+                (f) => /^[a-z0-9._-]+\.png$/.test(f) && fs.lstatSync(path.join(outDir, f)).isFile()
+              );
             const urls = {};
             for (const file of files) {
               const name = `${prefix}${sha}__${file}`;
@@ -177,11 +211,11 @@ jobs:
             core.setOutput('sha', sha);
 
       - name: Upsert preview comment
-        if: always() && steps.routes.outcome == 'success'
+        if: always()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           SHA: ${{ steps.publish.outputs.sha }}
-          ROUTE_COUNT: ${{ steps.routes.outputs.count }}
+          ROUTE_COUNT: ${{ needs.capture.outputs.count }}
         with:
           script: |
             const fs = require('fs');

@@ -6,11 +6,10 @@ on:
       - main  # or master, depending on your default branch
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# Read-only by default: only the deploy job gets the Pages write token, so the
+# job that installs and runs dependencies never holds it (#571).
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Allow only one concurrent deployment
 concurrency:
@@ -68,6 +67,9 @@ jobs:
 
   deploy:
     needs: test-and-build
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
