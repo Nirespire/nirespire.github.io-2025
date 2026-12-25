@@ -1,15 +1,19 @@
 {# Author avatars are remote, third-party URLs. `eleventy:ignore` keeps them
    out of the eleventy-img transform in .eleventy.js so a build never depends
    on fetching another site's images. #}
+{% set mentions = webmentions | mentionsFor(page.url) %}
+{% if mentions.total %}
 <div id="webmentions" class="webmentions">
   <h2>Webmentions</h2>
-  {% if webmentions.likes | length > 0 %}
+  {% if mentions.likes | length > 0 %}
     <h3>Likes</h3>
     <ul class="webmentions__list webmentions__list--likes">
-      {% for like in webmentions.likes %}
+      {% for like in mentions.likes %}
         <li class="webmention webmention--like">
           <a href="{{ like.url }}" class="webmention__author">
+            {% if like.author.photo %}
             <img src="{{ like.author.photo }}" alt="{{ like.author.name }}" width="48" height="48" loading="lazy" decoding="async" class="webmention__author__photo" eleventy:ignore>
+            {% endif %}
             {{ like.author.name }}
           </a>
         </li>
@@ -17,13 +21,15 @@
     </ul>
   {% endif %}
 
-  {% if webmentions.reposts | length > 0 %}
+  {% if mentions.reposts | length > 0 %}
     <h3>Reposts</h3>
     <ul class="webmentions__list webmentions__list--reposts">
-      {% for repost in webmentions.reposts %}
+      {% for repost in mentions.reposts %}
         <li class="webmention webmention--repost">
           <a href="{{ repost.url }}" class="webmention__author">
+            {% if repost.author.photo %}
             <img src="{{ repost.author.photo }}" alt="{{ repost.author.name }}" width="48" height="48" loading="lazy" decoding="async" class="webmention__author__photo" eleventy:ignore>
+            {% endif %}
             {{ repost.author.name }}
           </a>
         </li>
@@ -31,13 +37,15 @@
     </ul>
   {% endif %}
 
-  {% if webmentions.replies | length > 0 %}
+  {% if mentions.replies | length > 0 %}
     <h3>Replies</h3>
     <ul class="webmentions__list webmentions__list--replies">
-      {% for reply in webmentions.replies %}
+      {% for reply in mentions.replies %}
         <li class="webmention webmention--reply">
           <a href="{{ reply.url }}" class="webmention__author">
+            {% if reply.author.photo %}
             <img src="{{ reply.author.photo }}" alt="{{ reply.author.name }}" width="48" height="48" loading="lazy" decoding="async" class="webmention__author__photo" eleventy:ignore>
+            {% endif %}
             {{ reply.author.name }}
           </a>
           <div class="webmention__content">
@@ -48,3 +56,4 @@
     </ul>
   {% endif %}
 </div>
+{% endif %}
