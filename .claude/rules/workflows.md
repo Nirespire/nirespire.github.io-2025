@@ -57,13 +57,15 @@ undocumented for two months, #475).
   (a queued run must start from the previous run's push) and aborts a
   conflicting rebase rather than retrying it (`workflow-push-main`, #513).
 - `.github/workflows/dependabot-automerge.yml` — approves minor/patch
-  Dependabot PRs and queues auto-merge once checks pass. Needs repo settings
+  Dependabot PRs and queues auto-merge, only if the base branch requires status checks. Needs repo settings
   only a person can flip ([README](../../README.md#dependabot-auto-merge));
   without them it warns rather than fails. Its merges deploy through
   `deploy-backstop.yml`.
 - `.github/workflows/https-redirect.yml` — weekly: fails while
   `http://sanjaynair.me/` is not redirected to HTTPS (a person's
   [setting](../../README.md#hosting-and-custom-domain)).
+- `.github/workflows/ruleset-drift.yml` — weekly: fails while `main` does not
+  enforce the ruleset file (`scripts/check-ruleset-drift.js`).
 - `.github/workflows/claude-code-review.yml` — Claude review on PRs, skipped
   for bot authors (`github.event.pull_request.user.type != 'Bot'`). Keep that
   guard: `docs/decisions/0003-review-workflow-skips-bots.md`.

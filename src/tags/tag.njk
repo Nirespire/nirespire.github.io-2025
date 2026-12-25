@@ -31,7 +31,7 @@ eleventyComputed:
       </h2>
       <p class="text-sm text-text-secondary mb-2">
         <time datetime="{{ post.date | date('yyyy-MM-dd') }}">{{ post.date | date("MMMM d, yyyy") }}</time>
-        {% if post.data.readingTime %} • {{ post.data.readingTime }}{% endif %}
+        • {{ post.templateContent | striptags | wordcount | readingTime }} min read
       </p>
       {% if post.data.coverImage %}
         {# The first card's cover is the LCP element on this page; lazy-loading
@@ -45,7 +45,7 @@ eleventyComputed:
 </div>
 
 <div class="text-center mt-8">
-  <a href="/tags" class="text-accent hover:underline">← Back to Tag Cloud</a>
+  <a href="/tags/" class="text-accent hover:underline">← Back to Tag Cloud</a>
 </div>
 
 {# Not deferred: it must hide the posts before first paint (see the file). #}
