@@ -9,6 +9,7 @@ const {
   jsonString,
   jsonValue,
   renderUntrustedMarkdown,
+  mentionsFor,
 } = require('./src/_lib/filters');
 const { IMAGE_WIDTHS, IMAGE_SIZES } = require('./scripts/image-budgets');
 
@@ -157,6 +158,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('jsonString', jsonString);
   eleventyConfig.addFilter('jsonValue', jsonValue);
 
+  eleventyConfig.addFilter('mentionsFor', mentionsFor);
   eleventyConfig.addFilter('wordcount', wordcount);
   eleventyConfig.addFilter('readingTime', readingTime);
   eleventyConfig.addFilter('split', split);

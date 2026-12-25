@@ -20,6 +20,30 @@ function safeUrl(url) {
   }
 }
 
+// Plain text from the HTML string webmention.io puts in `data.content`. The
+// template autoescapes it again, so decode the common entities first.
+function toText(html) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
+  return String(html)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_m, name) => entities[name])
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// `/api/mentions.json` nests the author, URL and content under `data`; lift
+// them to where the template reads them (#564).
+function liftData(mention) {
+  const { data } = mention;
+  if (!data || typeof data !== 'object') return mention;
+  return {
+    ...mention,
+    url: data.url || mention.source,
+    author: data.author,
+    content: data.content ? { text: toText(data.content) } : undefined,
+  };
+}
+
 // Return a copy of a mention with its URL fields scheme-sanitized.
 function sanitizeMention(mention) {
   // Mentions are untrusted, third-party data (see header note). A `null` or
@@ -30,10 +54,11 @@ function sanitizeMention(mention) {
   if (!mention || typeof mention !== 'object') {
     return { url: '', author: { url: '', photo: '' } };
   }
-  const author = mention.author && typeof mention.author === 'object' ? mention.author : {};
+  const lifted = liftData(mention);
+  const author = lifted.author && typeof lifted.author === 'object' ? lifted.author : {};
   return {
-    ...mention,
-    url: safeUrl(mention.url),
+    ...lifted,
+    url: safeUrl(lifted.url),
     author: {
       ...author,
       url: safeUrl(author.url),
@@ -52,9 +77,8 @@ function processWebmentions(mentions) {
   // wipe *every* like/repost/reply site-wide.
   const likes = safe.filter((m) => m.activity?.type === 'like');
   const reposts = safe.filter((m) => m.activity?.type === 'repost');
-  const replies = safe.filter(
-    (m) => m.activity?.type === 'reply' || m.activity?.type === 'mention'
-  );
+  // webmention.io calls a plain mention `link`.
+  const replies = safe.filter((m) => ['reply', 'mention', 'link'].includes(m.activity?.type));
 
   return {
     likes,

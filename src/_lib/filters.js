@@ -157,7 +157,28 @@ function renderUntrustedMarkdown(str) {
   return untrustedMarkdown.render(str);
 }
 
+// The webmentions whose `target` is this page, whatever the sender did with the
+// trailing slash, query string or fragment (#564).
+function pagePath(url) {
+  try {
+    return new URL(url, 'https://sanjaynair.me').pathname.replace(/\/+$/, '') || '/';
+  } catch {
+    return null;
+  }
+}
+
+function mentionsFor(groups, url) {
+  const wanted = pagePath(url);
+  const forPage = (list = []) =>
+    list.filter((m) => typeof m.target === 'string' && pagePath(m.target) === wanted);
+  const likes = forPage(groups?.likes);
+  const reposts = forPage(groups?.reposts);
+  const replies = forPage(groups?.replies);
+  return { likes, reposts, replies, total: likes.length + reposts.length + replies.length };
+}
+
 module.exports = {
+  mentionsFor,
   wordcount,
   readingTime,
   formatDate,
