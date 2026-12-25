@@ -37,7 +37,7 @@ title: Home
       <p class="text-text-secondary text-lg mb-2">{{ latestPost.data.subtitle }}</p>
     {% endif %}
     <p class="text-sm text-text-secondary mb-1">
-      <time datetime="{{ latestPost.date | date('yyyy-MM-dd') }}">{{ latestPost.date | date("MMMM d, yyyy") }}</time> {% if latestPost.data.readingTime %}• {{ latestPost.data.readingTime }}{% endif %}
+      <time datetime="{{ latestPost.date | date('yyyy-MM-dd') }}">{{ latestPost.date | date("MMMM d, yyyy") }}</time> • {{ latestPost.templateContent | striptags | wordcount | readingTime }} min read
     </p>
     <p class="text-sm text-accent mb-2">
       Tags:
@@ -78,7 +78,7 @@ title: Home
     {% endif %}
     {% if article.note %}
     <p class="read-note-teaser mt-1 text-sm">
-      <a href="/reads" class="text-accent hover:underline">
+      <a href="/reads/" class="text-accent hover:underline">
         <span class="font-semibold">✎ My note:</span>
         {{ article.note | renderUntrustedMarkdown | striptags | truncate(100) }}
       </a>
@@ -87,7 +87,7 @@ title: Home
   </article>
   {% endfor %}
   <div class="text-right">
-    <a href="/reads" class="text-accent hover:underline">View all reads →</a>
+    <a href="/reads/" class="text-accent hover:underline">View all reads →</a>
   </div>
 </section>
 

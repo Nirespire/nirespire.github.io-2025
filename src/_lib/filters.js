@@ -157,6 +157,33 @@ function renderUntrustedMarkdown(str) {
   return untrustedMarkdown.render(str);
 }
 
+// The "Copy for LLM" block holds a post's source Markdown, which is read before
+// Nunjucks runs. Turn `editorial_note` calls into blockquotes and drop the
+// macro imports so readers never paste template syntax (#561). Fenced code is
+// left alone: a post may show Nunjucks as its subject.
+const CODE_FENCE = /(^(?:```|~~~)[^\n]*\n[\s\S]*?^(?:```|~~~)[^\n]*$)/m;
+const MACRO_IMPORT = /^\{%-?\s*from\s[^%]*%\}[ \t]*\n?/gm;
+const EDITORIAL_NOTE =
+  /\{%-?\s*call\s+editorial_note\(\s*(?:"([^"]*)")?\s*\)\s*-?%\}([\s\S]*?)\{%-?\s*endcall\s*-?%\}/g;
+
+function noteAsQuote(_match, date, body) {
+  const header = `**Editor's note${date ? ` (${date})` : ''}**`;
+  return [header, '', ...body.trim().split('\n')].map((line) => `> ${line}`.trimEnd()).join('\n');
+}
+
+function llmMarkdown(source) {
+  if (typeof source !== 'string') {
+    return '';
+  }
+  // split() with a capture group puts the fenced blocks at the odd indexes.
+  return source
+    .split(new RegExp(CODE_FENCE, 'gm'))
+    .map((part, i) =>
+      i % 2 ? part : part.replace(MACRO_IMPORT, '').replace(EDITORIAL_NOTE, noteAsQuote)
+    )
+    .join('');
+}
+
 // The webmentions whose `target` is this page, whatever the sender did with the
 // trailing slash, query string or fragment (#564).
 function pagePath(url) {
@@ -178,6 +205,7 @@ function mentionsFor(groups, url) {
 }
 
 module.exports = {
+  llmMarkdown,
   mentionsFor,
   wordcount,
   readingTime,
