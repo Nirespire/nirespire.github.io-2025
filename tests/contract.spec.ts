@@ -299,6 +299,7 @@ test.describe('Built site contract', () => {
       );
       expect(seen.get(description), `${url} repeats a description`).toBeUndefined();
       seen.set(description, url);
+    }
   });
 
   // #562: every post shipped an extra copy of its body in a hidden element
