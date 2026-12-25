@@ -31,6 +31,9 @@ updates:
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # Node's types follow the runtime in .nvmrc, not the newest Node (#573).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     # "/" scans only .github/workflows/. Composite actions live elsewhere and
     # must be listed too, or their pins drift from the workflows' (#512).

@@ -80,9 +80,9 @@ Each names what enforces it.
 7. **Every workflow is documented, SHA-pinned and credential-free at
    checkout.** — `workflow-docs`, `workflow-credentials`,
    `workflow-install-timeouts` unit tests.
-8. **Node 22**: `.nvmrc` pins CI; `package.json` engines `^22.22.0`, the floor
-   `html-validate` supports. Raise both together rather than live with
-   `EBADENGINE`. — `engines`.
+8. **Node 24**: `.nvmrc` pins CI; `package.json` engines `^24.8.0`, the floor
+   `html-validate` supports; `@types/node` shares the major. Raise all together rather than live with
+   `EBADENGINE`. — `engines`, `node-version` unit test.
 
 ## Working style
 
