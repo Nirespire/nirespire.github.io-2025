@@ -11,6 +11,7 @@ src/assets/css/tailwind-built.css
 src/blog/
 src/_data/raindrop.json
 src/_data/webmentions.json
+src/_data/sent-webmentions.json
 src/_data/hallucinations.json
 src/reads/
 

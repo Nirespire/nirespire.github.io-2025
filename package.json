@@ -21,7 +21,7 @@
     "personal-website"
   ],
   "engines": {
-    "node": "^22.22.0"
+    "node": "^24.8.0"
   },
   "scripts": {
     "start": "npx eleventy --serve",
@@ -43,7 +43,7 @@
     "format:check": "prettier --check .",
     "verify": "npm run lint && npm run typecheck && npm run format:check && npm run test:unit && npm run build && npm run lint:html && npm run test",
     "prepare": "node scripts/install-git-hooks.js",
-    "fetch-raindrop": "node scripts/fetch-raindrop.js && npm run send-webmentions",
+    "fetch-raindrop": "node scripts/fetch-raindrop.js",
     "send-webmentions": "node scripts/send-webmentions.js",
     "compress-images": "node scripts/compress-images.js",
     "capture-previews": "node scripts/capture-previews.js"
@@ -61,7 +61,7 @@
     "@playwright/test": "^1.66.0",
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
-    "@types/node": "^26.6.12",
+    "@types/node": "^24.0.0",
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",

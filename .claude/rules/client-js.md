@@ -18,13 +18,16 @@ paths:
   not what makes `/blog/` slow — a control build with the script stripped
   scores the same; that page was bounded by its own DOM (an inline
   `data-content` search corpus, since moved out, #516).
-- **`llm-copy.js`** — copy-to-clipboard and one-click "share to Claude /
-  ChatGPT / Gemini" with pre-filled page content.
+- **`llm-copy.js`** — the "Copy for LLM" button: copies the post's Markdown
+  to the clipboard.
 - **`analytics.js`** — `trackEvent()`, a helper that is a no-op when umami is
   absent. Used by `theme-switcher.js` (`theme-toggle`) and `llm-copy.js`
   (`copy-for-llm`). Declarative events live in the templates
   (`.claude/rules/templates.md`).
-- **`theme-switcher.js`** — light/dark switching (`.claude/rules/css.md`).
+- **`theme-init.js`** — resolves the theme from `<head>`, blocking, before
+  first paint; **`theme-switcher.js`** handles the toggle
+  (`.claude/rules/css.md`). **`giscus-theme.js`** sends the theme to the
+  comments frame.
 - **Page scripts**: `external-links.js` (every page; skips the site footer,
   whose `rel="me"` links it must not rewrite), `blog-search.js`,
   `not-found-quote.js`, and `tag-fade.js` — loaded **without** `defer` right

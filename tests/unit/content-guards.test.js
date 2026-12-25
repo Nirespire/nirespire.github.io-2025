@@ -132,3 +132,15 @@ test('templates carry no inline script, event handler or javascript: URL', () =>
   }
   assert.deepEqual(problems, [], 'move script code into src/assets/js/');
 });
+
+// A card's linked title sits right before its cover, so titling the image too
+// makes screen readers say the title twice and never the description (#568).
+test("no template uses a post's title as image alt text", () => {
+  for (const file of walk(srcDir).filter((f) => f.endsWith('.njk'))) {
+    assert.doesNotMatch(
+      stripComments(fs.readFileSync(file, 'utf8')),
+      /\balt\s*=\s*["']\{\{[^}]*\btitle\b[^}]*\}\}/,
+      `${path.relative(repoRoot, file)}: use coverImageAlt, not the title`
+    );
+  }
+});

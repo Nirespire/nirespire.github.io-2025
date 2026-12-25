@@ -50,7 +50,9 @@ undocumented for two months, #475).
   a sticky PR comment.
 - `.github/workflows/codeql.yml` — CodeQL (JS/TS + Actions) on push to main,
   PRs and weekly.
-- `.github/workflows/update-raindrop.reads.yml` — daily Raindrop sync.
+- `.github/workflows/update-raindrop.reads.yml` — daily: send webmentions for
+  the reads already published (recorded in `sent-webmentions.json`), then sync
+  Raindrop.
 - `.github/workflows/update-webmentions.yml` — daily webmention fetch; commits
   and redeploys on any diff, hence byte-stable output.
 - `.github/workflows/generate-hallucinations.yml` — regenerates
@@ -58,10 +60,12 @@ undocumented for two months, #475).
   (a queued run must start from the previous run's push) and aborts a
   conflicting rebase rather than retrying it (`workflow-push-main`, #513).
 - `.github/workflows/dependabot-automerge.yml` — approves minor/patch
-  Dependabot PRs and queues auto-merge once checks pass. Needs repo settings
+  Dependabot PRs and queues auto-merge, only if the base branch requires status checks. Needs repo settings
   only a person can flip ([README](../../README.md#dependabot-auto-merge));
   without them it warns rather than fails. Its merges deploy through
   `deploy-backstop.yml`.
+- `.github/workflows/ruleset-drift.yml` — weekly: fails while `main` does not
+  enforce the ruleset file (`scripts/check-ruleset-drift.js`).
 - `.github/workflows/claude-code-review.yml` — Claude review on PRs, skipped
   for bot authors (`github.event.pull_request.user.type != 'Bot'`). Keep that
   guard: `docs/decisions/0003-review-workflow-skips-bots.md`.
@@ -91,6 +95,9 @@ undocumented for two months, #475).
   `timeout-minutes` (`workflow-install-timeouts`, #476).
 - A job that installs dependencies holds no write scope, except the
   content-sync jobs (`workflow-write-scopes`, #571).
+- CLIs that only CI runs are pinned under `.github/tools/`, one directory each (exact version
+  plus lockfile, `npm ci --prefix`), so Dependabot and its cooldown apply to
+  them too (`workflow-pinned-tools`, #570).
 - Every workflow declares `concurrency` (`workflow-concurrency`).
 - PR workflows carry **no `branches:` filter**, deliberately: every level of a
   stacked PR runs the same gates.

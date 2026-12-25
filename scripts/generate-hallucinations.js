@@ -13,6 +13,10 @@ require('../src/_lib/load-env').loadEnv();
 const MAX_LENGTH = 600;
 const MAX_SENTENCES = 4;
 
+// Pinned by .github/tools/claude's lockfile (#570), never fetched on demand.
+// Install with `npm ci --prefix .github/tools/claude`.
+const CLAUDE_BIN = path.join(__dirname, '../.github/tools/claude/node_modules/.bin/claude');
+
 // spawnSync blocks the whole run, so a hung CLI call (network stall, an auth
 // prompt) would otherwise hold the job until the workflow's 15-minute
 // timeout-minutes kills it -- after which nothing is written and every entry
@@ -93,7 +97,7 @@ async function generateHallucination(
   for (let attempt = 1; attempt <= attempts; attempt++) {
     let raw;
     try {
-      const result = spawn('npx', ['claude', '-p', prompt, '--model', 'sonnet', '--tools', ''], {
+      const result = spawn(CLAUDE_BIN, ['-p', prompt, '--model', 'sonnet', '--tools', ''], {
         encoding: 'utf-8',
         env: { ...process.env },
         timeout: CLI_TIMEOUT_MS,

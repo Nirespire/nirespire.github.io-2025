@@ -33,6 +33,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Before the fetch, on purpose: receivers fetch /reads/ to verify the
+      # link, so only reads an earlier run already deployed can be announced.
+      - name: Send webmentions for the published reads
+        continue-on-error: true
+        run: node scripts/send-webmentions.js
+
       - name: Fetch Raindrop articles and save to JSON
         run: |
           node scripts/fetch-raindrop.js
@@ -55,7 +61,7 @@ jobs:
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/_data/raindrop.json
+          git add src/_data/raindrop.json src/_data/sent-webmentions.json
           if git diff --staged --quiet; then
             echo "No changes to commit"
             echo "changes_made=false" >> $GITHUB_OUTPUT

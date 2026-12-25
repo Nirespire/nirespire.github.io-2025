@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 
 const {
+  llmMarkdown,
   wordcount,
   readingTime,
   formatDate,
@@ -163,4 +164,25 @@ test('renderUntrustedMarkdown still renders Markdown and drops javascript: links
   );
   assert.ok(!renderUntrustedMarkdown('[x](javascript:alert(1))').includes('href'));
   assert.strictEqual(renderUntrustedMarkdown(undefined), '');
+});
+
+test('llmMarkdown turns editorial notes into blockquotes and drops imports', () => {
+  const source = [
+    '{% from "macros/editorial-note.njk" import editorial_note %}',
+    '{% call editorial_note("June 2026") %}',
+    '<p>Updated.</p>',
+    '{% endcall %}',
+    '',
+    'Body.',
+  ].join('\n');
+  assert.equal(
+    llmMarkdown(source),
+    ["> **Editor's note (June 2026)**", '>', '> <p>Updated.</p>', '', 'Body.'].join('\n')
+  );
+});
+
+test('llmMarkdown leaves fenced code untouched and tolerates non-strings', () => {
+  const source = ['```njk', '{% from "a.njk" import b %}', '```'].join('\n');
+  assert.equal(llmMarkdown(source), source);
+  assert.equal(llmMarkdown(undefined), '');
 });
