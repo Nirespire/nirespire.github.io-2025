@@ -287,6 +287,20 @@ test.describe('Built site contract', () => {
     expect(tagLocs.filter((loc) => /%20|\s/.test(loc))).toEqual([]);
   });
 
+  // #562: every post shipped an extra copy of its body in a hidden element
+  // that nothing read.
+  test('every hidden copy-source element has a button that reads it', () => {
+    for (const { url, html } of pages) {
+      for (const tag of tags(html, 'div')) {
+        const id = attr(tag, 'id');
+        if (!id || attr(tag, 'class') !== 'hidden') continue;
+        expect(html, `${url}: #${id} is shipped but never read`).toContain(
+          `data-copy-target="${id}"`
+        );
+      }
+    }
+  });
+
   // #561: the copy block is built from the pre-template source.
   test('the "Copy for LLM" Markdown holds no template tags', () => {
     const leaked: string[] = [];

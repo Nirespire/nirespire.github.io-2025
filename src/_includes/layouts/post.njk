@@ -90,7 +90,6 @@ tags: [{% for tag in tags %}"{{ tag }}"{% if not loop.last %}, {% endif %}{% end
 ---
 
 {% if page.rawInput %}{{ page.rawInput | llmMarkdown }}{% else %}{{ content | striptags }}{% endif %}</div>
-    <div id="llm-text-content" class="hidden">{{ content | striptags }}</div>
     <script src="/assets/js/llm-copy.js" defer></script>
 
     <footer class="mt-12 pt-4 border-t border-border-subtle">
