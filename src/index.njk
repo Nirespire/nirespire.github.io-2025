@@ -50,7 +50,7 @@ title: Home
     </p>
     {% if latestPost.data.coverImage %}
       <img src="{{ latestPost.data.coverImage }}" 
-           alt="{{ latestPost.data.title }}" 
+           alt="{{ latestPost.data.coverImageAlt }}" 
            class="w-full h-48 object-cover mb-4" 
            sizes="(max-width: 816px) calc(100vw - 98px), 718px"
            eleventy:widths="400,640,800,1200"

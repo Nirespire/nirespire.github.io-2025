@@ -36,7 +36,7 @@ eleventyComputed:
       {% if post.data.coverImage %}
         {# The first card's cover is the LCP element on this page; lazy-loading
            it costs hundreds of milliseconds. #}
-        <img src="{{ post.data.coverImage }}" alt="{{ post.data.title }}" class="w-full h-48 object-cover mb-4" sizes="(max-width: 688px) calc(100vw - 48px), 640px" eleventy:widths="400,640,800,1200" loading="{% if loop.first %}eager{% else %}lazy{% endif %}" {% if loop.first %}fetchpriority="high"{% endif %} decoding="async">
+        <img src="{{ post.data.coverImage }}" alt="{{ post.data.coverImageAlt }}" class="w-full h-48 object-cover mb-4" sizes="(max-width: 688px) calc(100vw - 48px), 640px" eleventy:widths="400,640,800,1200" loading="{% if loop.first %}eager{% else %}lazy{% endif %}" {% if loop.first %}fetchpriority="high"{% endif %} decoding="async">
       {% endif %}
       <p>{{ post.templateContent | striptags | truncate(150) }}...</p>
       <a href="{{ post.url }}" class="text-accent hover:underline">Read more →</a>
