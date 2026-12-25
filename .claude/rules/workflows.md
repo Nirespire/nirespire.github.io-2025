@@ -49,7 +49,9 @@ undocumented for two months, #475).
   a sticky PR comment.
 - `.github/workflows/codeql.yml` — CodeQL (JS/TS + Actions) on push to main,
   PRs and weekly.
-- `.github/workflows/update-raindrop.reads.yml` — daily Raindrop sync.
+- `.github/workflows/update-raindrop.reads.yml` — daily: send webmentions for
+  the reads already published (recorded in `sent-webmentions.json`), then sync
+  Raindrop.
 - `.github/workflows/update-webmentions.yml` — daily webmention fetch; commits
   and redeploys on any diff, hence byte-stable output.
 - `.github/workflows/generate-hallucinations.yml` — regenerates

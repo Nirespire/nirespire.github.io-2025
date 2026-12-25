@@ -2,9 +2,10 @@ const fs = require('fs').promises;
 const path = require('path');
 
 const raindropFilePath = path.join(__dirname, '../src/_data/raindrop.json');
-const cacheDir = path.join(__dirname, '../.cache');
-const sentWebmentionsPath = path.join(cacheDir, 'sent-webmentions.json');
-const sourceUrl = 'https://sanjaynair.me/reads';
+// Committed by update-raindrop.reads.yml: a runner keeps nothing between runs,
+// and without this record every run would resend everything.
+const sentWebmentionsPath = path.join(__dirname, '../src/_data/sent-webmentions.json');
+const sourceUrl = 'https://sanjaynair.me/reads/';
 
 const USER_AGENT = 'sanjaynair.me-webmention/1.0 (+https://sanjaynair.me)';
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -158,15 +159,13 @@ async function sendWebmention(source, target) {
 }
 
 async function main() {
-  await fs.mkdir(cacheDir, { recursive: true });
-
   let sentWebmentions = {};
   try {
     const data = await fs.readFile(sentWebmentionsPath, 'utf8');
     sentWebmentions = JSON.parse(data);
   } catch (error) {
     if (error.code !== 'ENOENT') {
-      console.error('Error reading sent webmentions cache:', error);
+      console.error('Error reading sent webmentions record:', error);
       return;
     }
   }
@@ -192,7 +191,7 @@ async function main() {
     }
   }
 
-  await fs.writeFile(sentWebmentionsPath, JSON.stringify(sentWebmentions, null, 2));
+  await fs.writeFile(sentWebmentionsPath, JSON.stringify(sentWebmentions, null, 2) + '\n');
   console.log('Finished sending webmentions.');
 }
 
