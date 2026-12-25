@@ -35,9 +35,18 @@ jobs:
           steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
           steps.metadata.outputs.update-type == 'version-update:semver-patch'
         run: |
+          # Without required checks a PR is already "clean", so --auto merges it
+          # before any check has run (#559). Fail closed if the API call does.
+          required=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/$BASE_REF" \
+            --jq '[.[] | select(.type == "required_status_checks")] | length') || required=0
+          if [ "$required" = "0" ]; then
+            echo "::warning title=Auto-merge skipped::$BASE_REF requires no status checks, so auto-merge would not wait for CI. Import .github/rulesets/main.json (README: Branch ruleset), then merge $PR_URL by hand."
+            exit 0
+          fi
           if ! gh pr merge --auto --merge "$PR_URL"; then
             echo "::warning title=Auto-merge unavailable::GitHub refused to enable auto-merge for $PR_URL, so it needs a manual merge once the checks pass. Fix: Settings -> General -> Pull Requests -> \"Allow auto-merge\", plus the branch ruleset in .github/rulesets/main.json (README: Branch ruleset)."
           fi
         env:
+          BASE_REF: ${{github.event.pull_request.base.ref}}
           PR_URL: ${{github.event.pull_request.html_url}}
           GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
