@@ -78,7 +78,7 @@ title: Home
     {% endif %}
     {% if article.note %}
     <p class="read-note-teaser mt-1 text-sm">
-      <a href="/reads" class="text-accent hover:underline">
+      <a href="/reads/" class="text-accent hover:underline">
         <span class="font-semibold">✎ My note:</span>
         {{ article.note | renderUntrustedMarkdown | striptags | truncate(100) }}
       </a>
@@ -87,7 +87,7 @@ title: Home
   </article>
   {% endfor %}
   <div class="text-right">
-    <a href="/reads" class="text-accent hover:underline">View all reads →</a>
+    <a href="/reads/" class="text-accent hover:underline">View all reads →</a>
   </div>
 </section>
 
