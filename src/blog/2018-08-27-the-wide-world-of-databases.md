@@ -78,6 +78,10 @@ Document databases usually fall under the umbrella of NoSQL databases. They typi
 - [Elasticsearch](https://www.elastic.co/) — Opensource, used for common search workloads
 - [RethinkDB](https://www.rethinkdb.com/) — Opensource, realtime database for online applications
 
+{% call editorial_note("December 2026") %}
+<p>MongoDB is no longer open source. It moved to the Server Side Public License in October 2018, which <a href="https://www.mongodb.com/legal/licensing/server-side-public-license/faq">MongoDB's own FAQ</a> says the Open Source Initiative does not consider open source.</p>
+{% endcall %}
+
 ## Key Value Stores
 
 *Basically a really, really sophisticated hash map.*
