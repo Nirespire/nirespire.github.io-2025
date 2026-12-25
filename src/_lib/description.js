@@ -13,14 +13,14 @@ function excerpt(markdown) {
     .replace(/^\s*#{1,6}\s.*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    // One pass that consumes every `<`, so no partial tag can survive. Inline
-    // tags join their text; other tags, and a stray `<`, separate it.
-    .replace(/<\/?(a|b|i|em|strong|code|span)\b[^>]*>|<[^>]*>|</g, (_tag, inline) =>
-      inline ? '' : ' '
-    )
+    // Every tag, and any stray `<`, becomes a space, so no partial tag can
+    // survive.
+    .replace(/<[^>]*>|</g, ' ')
     .replace(/^\s*(?:>|[-*+]|\d+\.)\s+/gm, '')
     .replace(/[*_`]+/g, '')
     .replace(/\s+/g, ' ')
+    // The space an inline tag left before punctuation.
+    .replace(/ ([.,;:!?])/g, '$1')
     .trim();
   if (text.length <= MAX_LENGTH) return text;
   const cut = text.slice(0, MAX_LENGTH);
