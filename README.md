@@ -81,6 +81,12 @@ re-pins it, but the field has to be populated once by a person — if Pages is e
 disabled and re-enabled, GitHub clears it, and until a deploy restores it the site
 answers only on the `github.io` project URL.
 
+Plain HTTP must redirect to HTTPS. Turn on **Settings → Pages → Enforce HTTPS**;
+Cloudflare sits in front of Pages, so also turn on its **SSL/TLS → Edge
+Certificates → Always Use HTTPS** (HSTS is optional, on the same page). Set the
+repository's **Website** field to `https://sanjaynair.me`. The weekly "HTTPS
+redirect check" workflow fails while the redirect is missing.
+
 ## Stacked pull requests
 
 When to stack and how is in the
