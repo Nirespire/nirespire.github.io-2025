@@ -72,6 +72,6 @@ shipped broken:
   still carries); a post, a tag page and `/reads/` are audited; every URL is
   asserted on LCP, TBT, `uses-responsive-images` and the
   image/script/stylesheet/document weight budgets and hard-fails on
-  accessibility / best-practices / SEO; scores average more than one run. The
+  accessibility / best-practices / SEO and a lazy-loaded LCP image; scores average more than one run. The
   2019 GIF post is deliberately unaudited. Why these exact checks:
   `docs/decisions/0002-lighthouse-assertion-traps.md`.

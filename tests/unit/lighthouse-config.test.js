@@ -130,6 +130,23 @@ test('every audited URL is asserted on LCP and responsive images', () => {
   }
 });
 
+// #545: every tag page lazy-loaded its LCP image and CI stayed green — LCP was
+// still under the warn line, and nothing asserted how the image was loaded.
+// Unlike LCP's timing this is a pass/fail check on the markup, so it gates.
+test('every audited URL hard-fails on a lazy-loaded LCP image', () => {
+  const matrix = config.ci.assert.assertMatrix;
+  for (const url of urls) {
+    const pathname = new URL(url).pathname;
+    const matching = matrix.filter((entry) =>
+      new RegExp(entry.matchingUrlPattern).test(`http://localhost${pathname}`)
+    );
+    assert.ok(
+      matching.some((entry) => entry.assertions['lcp-lazy-loaded']?.[0] === 'error'),
+      `${pathname} has no error-level "lcp-lazy-loaded" assertion`
+    );
+  }
+});
+
 // #533: nothing asserted on JavaScript cost. /blog/ reached 329 ms of total
 // blocking time unflagged, because main-thread work only showed through the
 // warn-level performance score. Script bytes gate the PR; TBT is timing-based,
