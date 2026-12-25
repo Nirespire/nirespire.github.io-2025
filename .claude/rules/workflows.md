@@ -44,7 +44,8 @@ undocumented for two months, #475).
   `lighthouse-reports` artifact (#518). Before editing the assert matrix,
   read `docs/decisions/0002-lighthouse-assertion-traps.md`.
 - `.github/workflows/pr-previews.yml` — screenshots of changed pages
-  (`capture-previews.js` + `resolve-changed-routes.js`), uploaded as assets of
+  (`capture-previews.js` + `resolve-changed-routes.js`) in a read-only job; a
+  second job, which runs no PR code, uploads them as assets of
   a dedicated `pr-previews` Release (out of the git object store), embedded in
   a sticky PR comment.
 - `.github/workflows/codeql.yml` — CodeQL (JS/TS + Actions) on push to main,
@@ -95,6 +96,8 @@ undocumented for two months, #475).
   `timeout` with one retry — a stalled apt mirror once hung it until the job
   timeout cancelled a main deploy; composite steps cannot take
   `timeout-minutes` (`workflow-install-timeouts`, #476).
+- A job that installs dependencies holds no write scope, except the
+  content-sync jobs (`workflow-write-scopes`, #571).
 - CLIs that only CI runs are pinned under `.github/tools/`, one directory each (exact version
   plus lockfile, `npm ci --prefix`), so Dependabot and its cooldown apply to
   them too (`workflow-pinned-tools`, #570).
