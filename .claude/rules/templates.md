@@ -31,7 +31,8 @@ becomes a `<picture>` with a webp + original-format `srcset` at the widths in
 - The plugin's default attributes add `loading="lazy"`, so anything above the
   fold must set `loading="eager"` itself.
 - Per-image overrides use the plugin's attributes: `eleventy:widths` (the fixed
-  192 px avatar) and `eleventy:ignore` (remote webmention avatars, so a build
+  192 px avatar; the `h-48` card covers on `/`, `/blog/` and tag pages, whose
+  `sizes` follows each card's width, plus a 640w rung) and `eleventy:ignore` (remote webmention avatars, so a build
   never depends on fetching third-party images).
 - Sources in `src/assets/images/` stay full size: `og:image`, `twitter:image`
   and the JSON-LD `image` are meta tags, not transformed, and need the original
