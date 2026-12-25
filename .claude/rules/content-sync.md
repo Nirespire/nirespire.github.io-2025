@@ -42,8 +42,9 @@ untrusted third-party data before templates render it.
   as each item's `note` and renders as "My note" on `/reads/` plus a teaser on
   the homepage, through `renderUntrustedMarkdown` (`html: false`: a bot
   commits it unreviewed, so raw HTML in a note is escaped, #528).
-- **Webmentions** — `send-webmentions.js` / `fetch-webmentions.js` and
-  `src/_data/webmentions.*`. `fetch-webmentions.js` must write **byte-stable**
+- **Webmentions** — `send-webmentions.js` / `fetch-webmentions.js`,
+  `src/_data/webmentions.*` and `sent-webmentions.json` (what has already been
+  sent; sending follows deploy, so it runs before the Raindrop fetch). `fetch-webmentions.js` must write **byte-stable**
   output: its `timestamp` records when `all` last changed, never `Date.now()`
   per run (`docs/decisions/0001-webmentions-byte-stable.md`). Guarded by
   `tests/unit/fetch-webmentions.test.js`.
