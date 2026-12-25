@@ -13,10 +13,11 @@ function excerpt(markdown) {
     .replace(/^\s*#{1,6}\s.*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    // Inline tags join their text; other tags separate it.
-    .replace(/<\/?(?:a|b|i|em|strong|code|span)\b[^>]*>/g, '')
-    // The `|<` alternative also takes the start of an unterminated tag.
-    .replace(/<[^>]*>|</g, ' ')
+    // One pass that consumes every `<`, so no partial tag can survive. Inline
+    // tags join their text; other tags, and a stray `<`, separate it.
+    .replace(/<\/?(a|b|i|em|strong|code|span)\b[^>]*>|<[^>]*>|</g, (_tag, inline) =>
+      inline ? '' : ' '
+    )
     .replace(/^\s*(?:>|[-*+]|\d+\.)\s+/gm, '')
     .replace(/[*_`]+/g, '')
     .replace(/\s+/g, ' ')
