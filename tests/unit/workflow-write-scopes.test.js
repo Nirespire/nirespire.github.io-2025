@@ -36,3 +36,14 @@ test('jobs that install dependencies hold no write scope unless allow-listed', (
   }
   assert.deepEqual(found.sort(), Object.keys(ALLOWED).sort());
 });
+
+// The other direction: under a read-only default, a job that changes release
+// assets must ask for the scope itself, or it fails with a 403 when it runs.
+test('jobs that write release assets declare contents: write', () => {
+  const src = fs.readFileSync(path.join(dir, 'pr-previews.yml'), 'utf8');
+  const jobs = src.slice(src.search(/^jobs:/m));
+  for (const [, id, body] of jobs.matchAll(/^ {2}([\w-]+):\n((?: {4}.*\n|\s*\n)*)/gm)) {
+    if (!/\b(createRelease|uploadReleaseAsset|deleteReleaseAsset)\b/.test(body)) continue;
+    assert.match(body, /^ {6}contents: write\b/m, `${id} needs contents: write`);
+  }
+});
