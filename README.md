@@ -98,9 +98,10 @@ Minor and patch Dependabot PRs are approved automatically and queued to merge
 once the checks pass (`.github/workflows/dependabot-automerge.yml`). Queuing them
 needs **Settings → General → Pull Requests → "Allow auto-merge"** on, plus the
 [branch ruleset](#branch-ruleset), which makes the PR checks required. Without
-required checks a PR is already "clean" when it opens, so auto-merge merges it
-at once, before CI has run. With auto-merge off the workflow logs a warning
-instead of failing, and the PRs wait for a manual merge.
+required checks a PR is already "clean" when it opens, so auto-merge would merge
+it before CI has run; the workflow therefore leaves auto-merge off until the
+base branch requires status checks. With either setting missing it logs a
+warning instead of failing, and the PRs wait for a manual merge.
 
 ## Branch ruleset
 
@@ -113,7 +114,8 @@ workflows can keep pushing data commits to `main`.
 GitHub does not read the file; a person applies it. In **Settings → Rules →
 Rulesets**, delete the existing "Main" ruleset (it only blocks deletion and
 force-pushes), then **New ruleset → Import a ruleset** and pick the file. Re-import
-it whenever the file changes.
+it whenever the file changes. The weekly "Branch ruleset drift" workflow fails
+while `main` does not enforce it.
 
 ## Working in this repo
 
