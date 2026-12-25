@@ -40,10 +40,10 @@ jobs:
         run: npm ci
 
       - name: Install Claude CLI
-        run: npm install --no-save @anthropic-ai/claude-code
+        run: npm ci --prefix .github/tools/claude
 
       - name: Verify Claude CLI
-        run: npx claude --version
+        run: .github/tools/claude/node_modules/.bin/claude --version
 
       - name: Generate hallucinations
         env:

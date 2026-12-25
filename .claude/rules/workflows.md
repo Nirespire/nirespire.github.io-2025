@@ -90,6 +90,9 @@ undocumented for two months, #475).
   `timeout` with one retry — a stalled apt mirror once hung it until the job
   timeout cancelled a main deploy; composite steps cannot take
   `timeout-minutes` (`workflow-install-timeouts`, #476).
+- CLIs that only CI runs are pinned under `.github/tools/`, one directory each (exact version
+  plus lockfile, `npm ci --prefix`), so Dependabot and its cooldown apply to
+  them too (`workflow-pinned-tools`, #570).
 - Every workflow declares `concurrency` (`workflow-concurrency`).
 - PR workflows carry **no `branches:` filter**, deliberately: every level of a
   stacked PR runs the same gates.
