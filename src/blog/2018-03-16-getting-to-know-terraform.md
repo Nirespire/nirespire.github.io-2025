@@ -59,4 +59,8 @@ And some questions I pose:
 
 As you can probably tell, my journey into learning this one tool expanded out into an unexpectedly broader study of navigating cloud service providers and getting to know their pros and cons. However, this exploration might not have happened without a unique, open-source tool like Terraform available to tinker with and learn from.
 
+{% call editorial_note("December 2026") %}
+<p>Terraform is no longer open source. HashiCorp <a href="https://www.infoq.com/news/2023/08/hashicorp-adopts-bsl">moved future Terraform releases to the Business Source License in August 2023</a>. <a href="https://opentofu.org/">OpenTofu</a> is the open source fork.</p>
+{% endcall %}
+
 So for that, go sign up for some trials of AWS or GCP or Azure or whatever you fancy today. Play around with some Terraform scripts, and learn something new while having some fun.
