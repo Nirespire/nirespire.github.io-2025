@@ -163,6 +163,24 @@ test.describe('Built site contract', () => {
     }
   });
 
+  // #567: the home and tag-page cards printed a `readingTime` data key that
+  // nothing defines, so the label was silently missing.
+  test('every post card shows a reading time', () => {
+    const problems: string[] = [];
+    let cards = 0;
+    for (const { url, html } of pages) {
+      if (url !== '/' && url !== '/blog/' && !/^\/tags\/.+/.test(url)) continue;
+      for (const [card] of html.matchAll(/<article\b[\s\S]*?<\/article>/g)) {
+        // Post cards only: the home page's Latest Reads are articles too.
+        if (!/href="\/blog\/\d{4}-/.test(card)) continue;
+        cards++;
+        if (!/\d+ min read/.test(card)) problems.push(url);
+      }
+    }
+    expect(cards).toBeGreaterThan(20);
+    expect(problems).toEqual([]);
+  });
+
   test('every <img> has an alt attribute', () => {
     for (const { url, html } of pages) {
       for (const img of tags(html, 'img')) {

@@ -37,7 +37,7 @@ title: Home
       <p class="text-text-secondary text-lg mb-2">{{ latestPost.data.subtitle }}</p>
     {% endif %}
     <p class="text-sm text-text-secondary mb-1">
-      <time datetime="{{ latestPost.date | date('yyyy-MM-dd') }}">{{ latestPost.date | date("MMMM d, yyyy") }}</time> {% if latestPost.data.readingTime %}• {{ latestPost.data.readingTime }}{% endif %}
+      <time datetime="{{ latestPost.date | date('yyyy-MM-dd') }}">{{ latestPost.date | date("MMMM d, yyyy") }}</time> • {{ latestPost.templateContent | striptags | wordcount | readingTime }} min read
     </p>
     <p class="text-sm text-accent mb-2">
       Tags:
