@@ -25,3 +25,8 @@ test('excerpt cuts long text at a word boundary', () => {
   assert.ok(out.length <= 156);
   assert.ok(out.endsWith('word…'));
 });
+
+test('excerpt never leaves the start of a tag behind', () => {
+  assert.doesNotMatch(excerpt('a <<b></b>iframe'), /</);
+  assert.doesNotMatch(excerpt('a <iframe src=x'), /</);
+});

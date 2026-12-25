@@ -16,6 +16,8 @@ function excerpt(markdown) {
     // Inline tags join their text; other tags separate it.
     .replace(/<\/?(?:a|b|i|em|strong|code|span)\b[^>]*>/g, '')
     .replace(/<[^>]*>/g, ' ')
+    // Stripping can leave an unterminated tag behind; no `<` gets through.
+    .replace(/</g, ' ')
     .replace(/^\s*(?:>|[-*+]|\d+\.)\s+/gm, '')
     .replace(/[*_`]+/g, '')
     .replace(/\s+/g, ' ')
