@@ -252,6 +252,21 @@ test.describe('Built site contract', () => {
     expect(tagLocs.filter((loc) => /%20|\s/.test(loc))).toEqual([]);
   });
 
+  // #561: the copy block is built from the pre-template source.
+  test('the "Copy for LLM" Markdown holds no template tags', () => {
+    const leaked: string[] = [];
+    let blocks = 0;
+    for (const { url, html } of pages) {
+      const block = /<div id="llm-markdown-content"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
+      if (block === undefined) continue;
+      blocks++;
+      const prose = block.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1/gm, '');
+      if (prose.includes('{%')) leaked.push(url);
+    }
+    expect(blocks).toBeGreaterThan(20);
+    expect(leaked).toEqual([]);
+  });
+
   test('the CSP allows every external script and frame a page loads', () => {
     for (const { url, html } of pages) {
       const directives = cspDirectives(url, html);
