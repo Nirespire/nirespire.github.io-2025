@@ -163,6 +163,24 @@ test.describe('Built site contract', () => {
     }
   });
 
+  // #567: the home and tag-page cards printed a `readingTime` data key that
+  // nothing defines, so the label was silently missing.
+  test('every post card shows a reading time', () => {
+    const problems: string[] = [];
+    let cards = 0;
+    for (const { url, html } of pages) {
+      if (url !== '/' && url !== '/blog/' && !/^\/tags\/.+/.test(url)) continue;
+      for (const [card] of html.matchAll(/<article\b[\s\S]*?<\/article>/g)) {
+        // Post cards only: the home page's Latest Reads are articles too.
+        if (!/href="\/blog\/\d{4}-/.test(card)) continue;
+        cards++;
+        if (!/\d+ min read/.test(card)) problems.push(url);
+      }
+    }
+    expect(cards).toBeGreaterThan(20);
+    expect(problems).toEqual([]);
+  });
+
   test('every <img> has an alt attribute', () => {
     for (const { url, html } of pages) {
       for (const img of tags(html, 'img')) {
@@ -189,6 +207,23 @@ test.describe('Built site contract', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  // #569: GitHub Pages answers /blog with a 301 to /blog/, so a link without
+  // the slash costs a round trip and disagrees with the canonical URL.
+  test('every internal page link has a trailing slash or a file extension', () => {
+    const redirecting = new Set<string>();
+    for (const { url, html } of pages) {
+      for (const tag of tags(html, 'a')) {
+        const href = attr(tag, 'href');
+        if (!href || !href.startsWith('/') || href.startsWith('//')) continue;
+        const { pathname } = new URL(href, ORIGIN);
+        if (!pathname.endsWith('/') && !/\.[A-Za-z0-9]+$/.test(pathname)) {
+          redirecting.add(`${url} -> ${href}`);
+        }
+      }
+    }
+    expect([...redirecting]).toEqual([]);
   });
 
   // /blog/ once inlined every post's full text for search: 332 KB of HTML, 96%
@@ -264,6 +299,21 @@ test.describe('Built site contract', () => {
         );
       }
     }
+  });
+
+  // #561: the copy block is built from the pre-template source.
+  test('the "Copy for LLM" Markdown holds no template tags', () => {
+    const leaked: string[] = [];
+    let blocks = 0;
+    for (const { url, html } of pages) {
+      const block = /<div id="llm-markdown-content"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
+      if (block === undefined) continue;
+      blocks++;
+      const prose = block.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1/gm, '');
+      if (prose.includes('{%')) leaked.push(url);
+    }
+    expect(blocks).toBeGreaterThan(20);
+    expect(leaked).toEqual([]);
   });
 
   test('the CSP allows every external script and frame a page loads', () => {
