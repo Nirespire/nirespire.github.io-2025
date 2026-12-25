@@ -209,6 +209,23 @@ test.describe('Built site contract', () => {
     expect(missing).toEqual([]);
   });
 
+  // #569: GitHub Pages answers /blog with a 301 to /blog/, so a link without
+  // the slash costs a round trip and disagrees with the canonical URL.
+  test('every internal page link has a trailing slash or a file extension', () => {
+    const redirecting = new Set<string>();
+    for (const { url, html } of pages) {
+      for (const tag of tags(html, 'a')) {
+        const href = attr(tag, 'href');
+        if (!href || !href.startsWith('/') || href.startsWith('//')) continue;
+        const { pathname } = new URL(href, ORIGIN);
+        if (!pathname.endsWith('/') && !/\.[A-Za-z0-9]+$/.test(pathname)) {
+          redirecting.add(`${url} -> ${href}`);
+        }
+      }
+    }
+    expect([...redirecting]).toEqual([]);
+  });
+
   // /blog/ once inlined every post's full text for search: 332 KB of HTML, 96%
   // of it corpus (#516). The corpus now lives in /blog/search-index.json; this
   // keeps it from creeping back. Raw bytes, because Lighthouse's document budget
