@@ -56,6 +56,10 @@ The React JavaScript framework developed and maintained by Facebook has a great 
 
 If you do any sort of development on MacOS, then you've probably at least heard of the popular package manager [Homebrew](https://github.com/Homebrew/brew#contributing). It uses TravisCI with coverage reporting on [codecov.io](https://codecov.io/gh/Homebrew/brew). Check out [Homebrew/brew](https://codecov.io/gh/Homebrew/brew) on Github and scroll down to the Contributing section to find those same familiar badges.
 
+{% call editorial_note("December 2026") %}
+<p>Homebrew no longer uses Travis CI. It has <a href="https://brew.sh/2020/05/29/homebrew-2.3.0/">since moved its CI to GitHub Actions</a>, so the badges described here may no longer be there.</p>
+{% endcall %}
+
 #### TensorFlow
 
 Machine Learning and AI related projects have been rising in popularity for a while now and I think Google's TensorFlow library has had a lot to do with that. TensorFlow is an open source Python framework for building ML and AI applications. Their Github README is decorated with the same familiar badges but with an additional twist.

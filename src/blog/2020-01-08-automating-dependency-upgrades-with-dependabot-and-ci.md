@@ -129,6 +129,10 @@ Furthermore, you can adopt some principles of Continuous Integration ([which I a
 
 If your codebase or app is just not that complex and manually testing it suffices, the above steps might not even be necessary when making dependency upgrades. For example, my personal website is just a single page static site with basically zero complex functionality. If it builds and renders, I consider my testing complete.
 
+{% call editorial_note("December 2026") %}
+<p>My site is no longer a single static page. It now has a blog, tags and search, and its CI runs automated tests.</p>
+{% endcall %}
+
 With the above steps in place, we have now checked off our last item:
 
 * Be aware the CVE was published ☑️

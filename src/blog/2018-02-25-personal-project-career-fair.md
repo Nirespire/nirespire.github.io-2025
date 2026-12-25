@@ -44,6 +44,10 @@ Keep it basic with just HTML/CSS/JS (Here's a [tutorial](https://medium.com/codi
 * [React](https://github.com/facebook/create-react-app): One of the most popular frameworks out there right now.
 * [Angular](https://angular.dev/): Still plenty popular in enterprise.
 
+{% call editorial_note("December 2026") %}
+<p>The React team <a href="https://react.dev/blog/2025/02/14/sunsetting-create-react-app">deprecated Create React App in February 2025</a>. For a new React project, follow <a href="https://react.dev/learn/creating-a-react-app">Creating a React App</a> instead.</p>
+{% endcall %}
+
 As you build, push everything to a public repo on [Github](https://github.com) (get familiar with Git and version control if you need to because **you need to**). Write a nice README into the repo, outline your development process and giving some simple instructions on how to pull down and run your code.
 
 Next time your talk to a recruiter, you have a new talking point to add to your pitch.
