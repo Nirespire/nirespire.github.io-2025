@@ -40,7 +40,9 @@ jobs:
       # best-practices and SEO scores are hard errors; the performance score
       # and LCP are warnings since they can flake on shared runners.
       - name: Run Lighthouse CI
-        run: npx --yes @lhci/cli@0.15.x autorun
+        run: |
+          npm ci --prefix .github/tools/lhci
+          .github/tools/lhci/node_modules/.bin/lhci autorun
 
       # Performance and LCP are warn-only, so a green check hides their
       # regressions: put the numbers on the run page and keep the reports

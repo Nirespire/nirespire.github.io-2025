@@ -49,7 +49,9 @@ undocumented for two months, #475).
   a sticky PR comment.
 - `.github/workflows/codeql.yml` — CodeQL (JS/TS + Actions) on push to main,
   PRs and weekly.
-- `.github/workflows/update-raindrop.reads.yml` — daily Raindrop sync.
+- `.github/workflows/update-raindrop.reads.yml` — daily: send webmentions for
+  the reads already published (recorded in `sent-webmentions.json`), then sync
+  Raindrop.
 - `.github/workflows/update-webmentions.yml` — daily webmention fetch; commits
   and redeploys on any diff, hence byte-stable output.
 - `.github/workflows/generate-hallucinations.yml` — regenerates
@@ -61,6 +63,9 @@ undocumented for two months, #475).
   only a person can flip ([README](../../README.md#dependabot-auto-merge));
   without them it warns rather than fails. Its merges deploy through
   `deploy-backstop.yml`.
+- `.github/workflows/https-redirect.yml` — weekly: fails while
+  `http://sanjaynair.me/` is not redirected to HTTPS (a person's
+  [setting](../../README.md#hosting-and-custom-domain)).
 - `.github/workflows/ruleset-drift.yml` — weekly: fails while `main` does not
   enforce the ruleset file (`scripts/check-ruleset-drift.js`).
 - `.github/workflows/claude-code-review.yml` — Claude review on PRs, skipped
@@ -90,6 +95,9 @@ undocumented for two months, #475).
   `timeout` with one retry — a stalled apt mirror once hung it until the job
   timeout cancelled a main deploy; composite steps cannot take
   `timeout-minutes` (`workflow-install-timeouts`, #476).
+- CLIs that only CI runs are pinned under `.github/tools/`, one directory each (exact version
+  plus lockfile, `npm ci --prefix`), so Dependabot and its cooldown apply to
+  them too (`workflow-pinned-tools`, #570).
 - Every workflow declares `concurrency` (`workflow-concurrency`).
 - PR workflows carry **no `branches:` filter**, deliberately: every level of a
   stacked PR runs the same gates.

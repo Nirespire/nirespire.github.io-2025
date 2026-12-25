@@ -1,7 +1,10 @@
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directory: "/"
+    # The CLIs CI runs are pinned by their own lockfiles (#570).
+    directories:
+      - "/"
+      - "/.github/tools/*"
     # Weekly, not daily: a daily schedule opened up to 18 update PRs in a
     # single week, each one a full CI run, an auto-merge and a Pages deploy.
     # Security updates are unaffected — they ignore both the schedule and the
@@ -27,6 +30,9 @@ updates:
     # is `typescript <6.1.0`. Drop this once typescript-eslint supports TS 7.
     ignore:
       - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Node's types follow the runtime in .nvmrc, not the newest Node (#573).
+      - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     # "/" scans only .github/workflows/. Composite actions live elsewhere and

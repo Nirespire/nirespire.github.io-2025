@@ -299,6 +299,19 @@ test.describe('Built site contract', () => {
       );
       expect(seen.get(description), `${url} repeats a description`).toBeUndefined();
       seen.set(description, url);
+  });
+
+  // #562: every post shipped an extra copy of its body in a hidden element
+  // that nothing read.
+  test('every hidden copy-source element has a button that reads it', () => {
+    for (const { url, html } of pages) {
+      for (const tag of tags(html, 'div')) {
+        const id = attr(tag, 'id');
+        if (!id || attr(tag, 'class') !== 'hidden') continue;
+        expect(html, `${url}: #${id} is shipped but never read`).toContain(
+          `data-copy-target="${id}"`
+        );
+      }
     }
   });
 
