@@ -1,0 +1,31 @@
+name: HTTPS redirect check
+
+# "Enforce HTTPS" is a setting only a person can flip, so nothing in the code
+# can hold it. This fails while plain HTTP is served instead of redirected (#560).
+on:
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  redirect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that http:// redirects to https://
+        run: |
+          result=$(curl -sS --max-time 20 --retry 2 -o /dev/null -w '%{http_code} %{redirect_url}' http://sanjaynair.me/)
+          echo "$result"
+          case "$result" in
+            "301 https://"* | "308 https://"*) ;;
+            *)
+              echo "::error::http://sanjaynair.me/ does not permanently redirect to HTTPS (README: Hosting and custom domain)."
+              exit 1
+              ;;
+          esac
