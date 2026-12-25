@@ -27,6 +27,10 @@ This guide assumes you have basic knowledge about Node development, as this will
 2. A Slack workspace that you have administrative rights in. If you can't find one, just [make a new one](https://slack.com/get-started#create). This is the playground where we will be developing and testing out bots capabilities.
 3. A code editor. I'm a big fan of [VS Code](https://code.visualstudio.com/).
 
+{% call editorial_note("December 2026") %}
+<p>Slack <a href="https://docs.slack.dev/changelog/2024-09-legacy-custom-bots-classic-apps-deprecation/">discontinued legacy custom bots on March 31, 2025</a>, so the "Bots" integration setup below, and the API token it produces, no longer work. To build a bot today, create a <a href="https://api.slack.com/apps">Slack app</a> instead.</p>
+{% endcall %}
+
 Once you have your Slack workspace open, go to any channel and click on the settings gear icon. We're going to add an app to our workspace.
 
 ![How to add an integration to a Slack workspace](/assets/images/blog/2018-07-11-how-to-make-a-qa-chatbot-with-machine-learning/1xbyGuMKAATI6kEB-rGHIG-g.png)

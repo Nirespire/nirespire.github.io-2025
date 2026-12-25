@@ -41,6 +41,10 @@ One flavor of cloud storage is file storage, or generically described as "object
 
 Another cool feature of object storage is the ability to host static websites from them. Most object storage solutions offer some type of simple web frontend to serve static assets like a web server ([my website](https://sanjaynair.me) is hosted like this!). So if your website doesn't have any interactive elements and can be expressed in plain HTML/JS/CSS, static web hosting through object storage is plenty cheaper than most other application platforms to deploy a website.
 
+{% call editorial_note("December 2026") %}
+<p>This site is no longer hosted from object storage. It is now served by <a href="https://docs.github.com/en/pages">GitHub Pages</a>.</p>
+{% endcall %}
+
 **Examples of Object Storage services:**
 
 * [Amazon S3](https://aws.amazon.com/s3/)

@@ -163,6 +163,10 @@ With these storage capabilities comes all the benefits that has come from the ma
 
 I did want to mention [CockroachDB](https://www.cockroachlabs.com/) and Google [Cloud Spanner](https://cloud.google.com/spanner/). Both are pitched as a database with a relational model that comes with all the benefits of ACID compliance while also having potential to scale to massive workloads. Spanner was introduced by Google as the first publicly available, managed service on the Google Cloud Platform to offer such stellar availability and performance from a ACID compliant RDB. CockroachDB came onto the scene not too long after as the opensource alternative that advertised the same benefits. Both are ultimately RDBs with some significant enhancements to enable some horizontal scalability that would otherwise not be straightforward with other RDB implementations.
 
+{% call editorial_note("December 2026") %}
+<p>CockroachDB is no longer an open source option. Cockroach Labs <a href="https://www.theregister.com/2024/08/19/cockroachdb_abandons_open_core/">dropped its open source Core offering in 2024</a>.</p>
+{% endcall %}
+
 ### Conclusion
 
 With these quick summaries and reference links, I hope you are better informed about the varied world of database solutions out there. Try your hand at getting one of them up and running and using it for your next personal project. Get familiar with the nuances of working with data between the different paradigms. Reconsider where and how the online data you see everyday is stored and retrieved.
