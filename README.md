@@ -117,11 +117,22 @@ PR checks (`test`, `lighthouse` and both CodeQL `analyze` jobs), and blocks
 deletion and force-pushes. The GitHub Actions app may bypass it, so the content-sync
 workflows can keep pushing data commits to `main`.
 
-GitHub does not read the file; a person applies it. In **Settings → Rules →
-Rulesets**, delete the existing "Main" ruleset (it only blocks deletion and
-force-pushes), then **New ruleset → Import a ruleset** and pick the file. Re-import
-it whenever the file changes. The weekly "Branch ruleset drift" workflow fails
-while `main` does not enforce it.
+GitHub does not read the file; a person applies it, and again whenever it
+changes:
+
+1. In **Settings → Rules → Rulesets**, choose **New ruleset → Import a ruleset**
+   and pick the file. If the old "Main" ruleset's name is in the way, rename it
+   first; rulesets stack, so keeping it until step 3 leaves no gap.
+2. Before saving, check that the bypass list shows **GitHub Actions**. Do not
+   keep the ruleset without it: the content-sync workflows could no longer push
+   to `main`.
+3. Save, then delete the old ruleset.
+4. Run **Actions → Branch ruleset drift → Run workflow**. It compares the rules
+   and required checks, not the bypass list, so also confirm that the next
+   content-sync run pushes.
+
+The drift check also runs weekly and fails while `main` does not enforce the
+file.
 
 ## Working in this repo
 
