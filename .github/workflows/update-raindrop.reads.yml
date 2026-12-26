@@ -37,6 +37,8 @@ jobs:
       # link, so only reads an earlier run already deployed can be announced.
       - name: Send webmentions for the published reads
         continue-on-error: true
+        # Backstop for the script's own time budget: the fetch must still run.
+        timeout-minutes: 7
         run: node scripts/send-webmentions.js
 
       - name: Fetch Raindrop articles and save to JSON
