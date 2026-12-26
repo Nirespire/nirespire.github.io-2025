@@ -24,6 +24,8 @@ paths:
   absent. Used by `theme-switcher.js` (`theme-toggle`) and `llm-copy.js`
   (`copy-for-llm`). Declarative events live in the templates
   (`.claude/rules/templates.md`).
+- **`force-https.js`** — blocking, from `<head>`: sends a plain-HTTP visit to
+  the live domain over to HTTPS while the server redirect is off (#592).
 - **`theme-init.js`** — resolves the theme from `<head>`, blocking, before
   first paint; **`theme-switcher.js`** handles the toggle
   (`.claude/rules/css.md`). **`giscus-theme.js`** sends the theme to the
