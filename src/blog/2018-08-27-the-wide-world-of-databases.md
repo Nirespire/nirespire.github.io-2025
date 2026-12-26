@@ -1,6 +1,7 @@
 ---
 title: "The Wide World of Databases"
 date: 2018-08-27
+dateModified: 2026-12-25
 layout: layouts/post.njk
 coverImage: /assets/images/databases.jpg
 coverImageAlt: "Photo by Jonathan Singer on Unsplash"

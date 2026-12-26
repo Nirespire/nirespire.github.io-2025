@@ -2,6 +2,7 @@
 layout: layouts/post.njk
 title: "How to Make a Q&A Chatbot With Machine Learning"
 date: 2018-07-11
+dateModified: 2026-12-25
 tags: ["machine learning", "chatbot", "slack", "javascript", "nodejs", "natural language processing", "ai"]
 ---
 

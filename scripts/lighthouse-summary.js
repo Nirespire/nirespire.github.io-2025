@@ -2,7 +2,7 @@
 //
 // Writes a per-URL table of the Lighthouse CI results to the job summary.
 //
-// The performance score, LCP and uses-responsive-images assertions are `warn`
+// The performance score, LCP and image-delivery-insight assertions are `warn`
 // (timing-based, flaky on shared runners), and a warning does not fail the
 // job — so without this a performance regression on a PR is visible only in
 // the raw log of a green check (#518). lighthouse.yml also uploads the full

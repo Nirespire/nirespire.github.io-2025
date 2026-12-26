@@ -12,6 +12,12 @@ const REQUEST_TIMEOUT_MS = 10_000;
 // Endpoint discovery only needs the <head> of the target page; cap the read
 // so a huge (or hostile) page can't burn memory/time across the whole fan-out.
 const MAX_HTML_BYTES = 262_144;
+// One link can take two timeouts, so a long backlog of slow sites would outlast
+// the job (#595). No link is started past this; the rest wait for the next run.
+const RUN_BUDGET_MS = 5 * 60_000;
+// How long a failure is left alone before the link is tried again.
+const DAY_MS = 86_400_000;
+const RETRY_AFTER_DAYS = { 'no-endpoint': 30, error: 7 };
 
 function splitLinkHeader(header) {
   const entries = [];
@@ -95,6 +101,14 @@ async function discoverWebmentionEndpoint(targetUrl) {
     headers: { 'User-Agent': USER_AGENT, Accept: 'text/html, */*;q=0.8' },
   });
 
+  // An error page says nothing about whether the target takes webmentions.
+  if (!res.ok) {
+    try {
+      await res.body?.cancel();
+    } catch {}
+    throw new Error(`HTTP ${res.status}`);
+  }
+
   const baseUrl = res.url || targetUrl;
 
   const linkHeader = res.headers.get('link');
@@ -129,7 +143,9 @@ async function sendWebmention(source, target) {
   } catch (err) {
     return { success: false, error: `discovery failed: ${err.message}` };
   }
-  if (!endpoint) return { success: false, error: 'no webmention endpoint found' };
+  if (!endpoint) {
+    return { success: false, noEndpoint: true, error: 'no webmention endpoint found' };
+  }
 
   const parsed = new URL(endpoint);
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
@@ -158,10 +174,34 @@ async function sendWebmention(source, target) {
   }
 }
 
-async function main() {
+// A record entry is the ISO date a send succeeded, or `{ failedAt, reason }`.
+// Never-tried links come first, so retries cannot starve a new read.
+function dueTargets(targets, record, now) {
+  const fresh = targets.filter((url) => !record[url]);
+  const retries = targets
+    .filter((url) => {
+      const { failedAt, reason } = record[url] || {};
+      return failedAt && now - Date.parse(failedAt) >= RETRY_AFTER_DAYS[reason] * DAY_MS;
+    })
+    .sort((a, b) => Date.parse(record[a].failedAt) - Date.parse(record[b].failedAt));
+  return [...fresh, ...retries];
+}
+
+// Written after every link, through a rename, so a killed run keeps its
+// progress and never leaves half a file for the commit step.
+async function saveRecord(recordPath, record) {
+  await fs.writeFile(`${recordPath}.tmp`, JSON.stringify(record, null, 2) + '\n');
+  await fs.rename(`${recordPath}.tmp`, recordPath);
+}
+
+async function main({
+  itemsPath = raindropFilePath,
+  recordPath = sentWebmentionsPath,
+  now = Date.now,
+} = {}) {
   let sentWebmentions = {};
   try {
-    const data = await fs.readFile(sentWebmentionsPath, 'utf8');
+    const data = await fs.readFile(recordPath, 'utf8');
     sentWebmentions = JSON.parse(data);
   } catch (error) {
     if (error.code !== 'ENOENT') {
@@ -170,28 +210,35 @@ async function main() {
     }
   }
 
-  const raindropData = await fs.readFile(raindropFilePath, 'utf8');
-  const items = JSON.parse(raindropData);
+  const items = JSON.parse(await fs.readFile(itemsPath, 'utf8'));
+  const targets = dueTargets([...new Set(items.map((item) => item.url))], sentWebmentions, now());
+  const deadline = now() + RUN_BUDGET_MS;
 
-  for (const item of items) {
-    const targetUrl = item.url;
-    if (!sentWebmentions[targetUrl]) {
-      console.log(`Sending webmention from ${sourceUrl} to ${targetUrl}`);
-      try {
-        const result = await sendWebmention(sourceUrl, targetUrl);
-        if (result.success) {
-          console.log(`Successfully sent webmention for: ${targetUrl}`);
-          sentWebmentions[targetUrl] = new Date().toISOString();
-        } else {
-          console.error(`Failed to send webmention for ${targetUrl}:`, result.error);
-        }
-      } catch (error) {
-        console.error(`Error sending webmention for ${targetUrl}:`, error);
-      }
+  for (const [index, targetUrl] of targets.entries()) {
+    if (now() >= deadline) {
+      console.log(`Out of time: ${targets.length - index} link(s) left for the next run.`);
+      break;
     }
+    console.log(`Sending webmention from ${sourceUrl} to ${targetUrl}`);
+    let result;
+    try {
+      result = await sendWebmention(sourceUrl, targetUrl);
+    } catch (error) {
+      result = { success: false, error: error.message };
+    }
+    if (result.success) {
+      console.log(`Successfully sent webmention for: ${targetUrl}`);
+      sentWebmentions[targetUrl] = new Date(now()).toISOString();
+    } else {
+      console.error(`Failed to send webmention for ${targetUrl}:`, result.error);
+      sentWebmentions[targetUrl] = {
+        failedAt: new Date(now()).toISOString(),
+        reason: result.noEndpoint ? 'no-endpoint' : 'error',
+      };
+    }
+    await saveRecord(recordPath, sentWebmentions);
   }
 
-  await fs.writeFile(sentWebmentionsPath, JSON.stringify(sentWebmentions, null, 2) + '\n');
   console.log('Finished sending webmentions.');
 }
 
@@ -203,6 +250,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  main,
+  RUN_BUDGET_MS,
   sendWebmention,
   discoverWebmentionEndpoint,
   splitLinkHeader,

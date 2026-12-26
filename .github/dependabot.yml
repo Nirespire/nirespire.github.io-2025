@@ -1,10 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: "npm"
-    # The CLIs CI runs are pinned by their own lockfiles (#570).
-    directories:
-      - "/"
-      - "/.github/tools/*"
+    directory: "/"
     # Weekly, not daily: a daily schedule opened up to 18 update PRs in a
     # single week, each one a full CI run, an auto-merge and a Pages deploy.
     # Security updates are unaffected — they ignore both the schedule and the
@@ -34,6 +31,17 @@ updates:
       # Node's types follow the runtime in .nvmrc, not the newest Node (#573).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: "npm"
+    # The CLIs CI runs are pinned by their own lockfiles (#570). A separate
+    # entry, so an update GitHub rejects there cannot take the root ones with
+    # it (#594).
+    directories:
+      - "/.github/tools/*"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
   - package-ecosystem: "github-actions"
     # "/" scans only .github/workflows/. Composite actions live elsewhere and
     # must be listed too, or their pins drift from the workflows' (#512).

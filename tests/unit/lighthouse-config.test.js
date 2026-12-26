@@ -120,7 +120,7 @@ test('every audited URL is asserted on LCP and responsive images', () => {
       new RegExp(entry.matchingUrlPattern).test(`http://localhost${pathname}`)
     );
     assert.ok(matching.length > 0, `no assertMatrix entry matches ${pathname}`);
-    for (const audit of ['largest-contentful-paint', 'uses-responsive-images']) {
+    for (const audit of ['largest-contentful-paint', 'image-delivery-insight']) {
       assert.ok(
         matching.some((entry) => audit in entry.assertions),
         `${pathname} has no "${audit}" assertion — the /blog/ regression in #371 went unseen ` +
@@ -141,8 +141,8 @@ test('every audited URL hard-fails on a lazy-loaded LCP image', () => {
       new RegExp(entry.matchingUrlPattern).test(`http://localhost${pathname}`)
     );
     assert.ok(
-      matching.some((entry) => entry.assertions['lcp-lazy-loaded']?.[0] === 'error'),
-      `${pathname} has no error-level "lcp-lazy-loaded" assertion`
+      matching.some((entry) => entry.assertions['lcp-discovery-insight']?.[0] === 'error'),
+      `${pathname} has no error-level "lcp-discovery-insight" assertion`
     );
   }
 });
@@ -217,4 +217,15 @@ test('document budgets are sized in compressed bytes', () => {
         `would only trip at roughly 3x the raw HTML (docs/decisions/0002-lighthouse-assertion-traps.md)`
     );
   }
+});
+
+// #594: Lighthouse 13 dropped these audits. LHCI still translates the old ids,
+// but says it will stop, and the numbers changed unit (ms to bytes) with them.
+test('no assertion names an audit Lighthouse has replaced', () => {
+  const retired = ['lcp-lazy-loaded', 'uses-responsive-images'];
+  const named = config.ci.assert.assertMatrix.flatMap((entry) => Object.keys(entry.assertions));
+  assert.deepStrictEqual(
+    named.filter((id) => retired.includes(id)),
+    []
+  );
 });

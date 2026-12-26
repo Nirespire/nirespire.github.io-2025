@@ -34,9 +34,10 @@ untrusted third-party data before templates render it.
   generation is retried, then falls back to the entry's previous good value.
   The same predicate guards the committed file in
   `tests/unit/generate-hallucinations.test.js`.
-- **Latest reads (Raindrop.io)** — `scripts/fetch-raindrop.js` syncs the 5 most
-  recent bookmarks tagged `RAINDROP_SEARCH_TAG` into `src/_data/raindrop.json`,
-  daily or on dispatch (`update-raindrop.reads.yml`). Needs
+- **Latest reads (Raindrop.io)** — `scripts/fetch-raindrop.js` syncs every
+  bookmark tagged `RAINDROP_SEARCH_TAG` into `src/_data/raindrop.json`, daily or
+  on dispatch (`update-raindrop.reads.yml`). The file grows without limit:
+  `/reads/` lists them all, the homepage the latest 5. Needs
   `RAINDROP_TEST_TOKEN` (secret) and `RAINDROP_SEARCH_TAG` (variable). Raindrop
   is the source of truth for per-read notes: the app's note field syncs down
   as each item's `note` and renders as "My note" on `/reads/` plus a teaser on
@@ -44,7 +45,10 @@ untrusted third-party data before templates render it.
   commits it unreviewed, so raw HTML in a note is escaped, #528).
 - **Webmentions** — `send-webmentions.js` / `fetch-webmentions.js`,
   `src/_data/webmentions.*` and `sent-webmentions.json` (what has already been
-  sent; sending follows deploy, so it runs before the Raindrop fetch). `fetch-webmentions.js` must write **byte-stable**
+  sent; sending follows deploy, so it runs before the Raindrop fetch). The
+  sender saves after each link, stops starting links after its time budget, and
+  leaves failures alone before retrying (30 days with no endpoint, else 7).
+  `fetch-webmentions.js` must write **byte-stable**
   output: its `timestamp` records when `all` last changed, never `Date.now()`
   per run (`docs/decisions/0001-webmentions-byte-stable.md`). Guarded by
   `tests/unit/fetch-webmentions.test.js`.

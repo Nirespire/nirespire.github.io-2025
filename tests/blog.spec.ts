@@ -94,7 +94,7 @@ test.describe('Blog posts', () => {
 
     // Verify no banner image is present. The banner is the page's
     // schema.org `image`, so that is how it is found.
-    await expect(page.locator('img[itemprop="image"]')).toHaveCount(0);
+    await expect(page.locator('img.post-cover')).toHaveCount(0);
 
     // Verify post content still renders correctly
     const article = page.locator('article');
@@ -109,9 +109,9 @@ test.describe('Blog posts', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'GenAI Augmentation for Technology Leaders'
     );
-    // Selected by its microdata role, not by a Tailwind class: the presentation
-    // classes are theme tokens that may be retuned, the itemprop is the contract.
-    await expect(page.locator('p[itemprop="alternativeHeadline"]')).toContainText(
+    // Selected by a hook class, not by a Tailwind one: the presentation classes
+    // are theme tokens that may be retuned.
+    await expect(page.locator('p.post-subtitle')).toContainText(
       "There's more to it than just the coding agents"
     );
 
@@ -120,11 +120,11 @@ test.describe('Blog posts', () => {
     await expect(metadata).toContainText('July 10, 2025');
 
     // Check reading time
-    const readingTime = page.locator('span[itemprop="timeRequired"]');
+    const readingTime = page.locator('span.post-reading-time');
     await expect(readingTime).toContainText('min read');
 
     // Check tags
-    const tags = page.locator('a[itemprop="keywords"]');
+    const tags = page.locator('a.post-tag');
     await expect(tags).toHaveCount(5); // This post has 5 tags
     await expect(tags).toContainText([
       'leadership',

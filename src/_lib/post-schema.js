@@ -33,6 +33,15 @@ function postProblems(data) {
     }
   }
 
+  // Published as the JSON-LD `dateModified`; absent means never modified.
+  if (data.dateModified !== undefined) {
+    if (!(data.dateModified instanceof Date) || Number.isNaN(data.dateModified.getTime())) {
+      problems.push('`dateModified`, when set, must be a valid date (YYYY-MM-DD)');
+    } else if (data.date instanceof Date && data.dateModified < data.date) {
+      problems.push('`dateModified` must not be earlier than `date`');
+    }
+  }
+
   if (data.layout !== POST_LAYOUT) problems.push(`\`layout\` must be "${POST_LAYOUT}"`);
 
   if (!Array.isArray(data.tags) || data.tags.length === 0 || !data.tags.every(nonEmptyString)) {

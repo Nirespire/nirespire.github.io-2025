@@ -1,6 +1,7 @@
 ---
 title: A Light Introduction to AI Safety
 date: 2018-11-02
+dateModified: 2026-06-01
 layout: layouts/post.njk
 tags: ["ai", "ai safety"]
 ---

@@ -41,7 +41,7 @@ const IMAGE_DIRS = [
 //
 // Weight budgets alone cannot catch the failure these fix: a 1408x768 cover is
 // comfortably inside the 700 KB .png budget and still ~3x the resolution of
-// the card it renders into. `uses-responsive-images` in lighthouserc.json is
+// the card it renders into. `image-delivery-insight` in lighthouserc.json is
 // what gates that.
 const IMAGE_WIDTHS = [400, 800, 1200];
 

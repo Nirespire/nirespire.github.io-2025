@@ -2,6 +2,7 @@
 layout: layouts/post.njk
 title: "The Personal Project to Win Your Next Career Fair"
 date: 2018-02-25
+dateModified: 2026-12-25
 tags: ["career", "software engineering", "projects", "students"]
 ---
 

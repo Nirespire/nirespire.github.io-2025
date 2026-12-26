@@ -70,7 +70,7 @@ shipped broken:
   resolves to a source file (`staticDistDir` serves a missing one as the 404
   page with healthy scores; a tag URL must be the slug of a tag some post
   still carries); a post, a tag page and `/reads/` are audited; every URL is
-  asserted on LCP, TBT, `uses-responsive-images` and the
+  asserted on LCP, TBT, `image-delivery-insight` and the
   image/script/stylesheet/document weight budgets and hard-fails on
   accessibility / best-practices / SEO and a lazy-loaded LCP image; scores average more than one run. The
   2019 GIF post is deliberately unaudited. Why these exact checks:

@@ -134,7 +134,9 @@ test.describe('Built site contract', () => {
       ).toBeTruthy();
 
       // A page is its own canonical; a redirect stub names its target
-      // instead, which must exist, and keeps itself out of the index.
+      // instead, which must exist, and keeps itself out of the index. The
+      // error page names none (#598, below).
+      if (url === '/404.html') continue;
       const target = redirectTarget(html);
       const canonicals = tags(html, 'link').filter((tag) => attr(tag, 'rel') === 'canonical');
       expect(canonicals, `${url} should have one canonical link`).toHaveLength(1);
@@ -147,6 +149,13 @@ test.describe('Built site contract', () => {
         expect(robots && attr(robots, 'content'), `${url} robots`).toContain('noindex');
       }
     }
+  });
+
+  // #598: /404.html is directly reachable, so it must say not to index it.
+  test('the error page is noindex and names no canonical URL', () => {
+    const notFound = pages.find((page) => page.file === '404.html');
+    expect(notFound?.html).toMatch(/<meta name="robots" content="noindex[^"]*">/);
+    expect(notFound?.html).not.toContain('rel="canonical"');
   });
 
   test('every page embeds JSON-LD that parses and names the page', () => {
@@ -165,6 +174,18 @@ test.describe('Built site contract', () => {
 
   // #567: the home and tag-page cards printed a `readingTime` data key that
   // nothing defines, so the label was silently missing.
+  // #596: a second `reverse` put the 2018 posts first, so anything taking the
+  // first N entries as the latest showed the oldest ones.
+  test('the Atom feed lists the newest entry first', () => {
+    const feed = fs.readFileSync(path.join(SITE, 'feed.xml'), 'utf8');
+    const dates = feed
+      .split('<entry>')
+      .slice(1)
+      .map((entry) => /<updated>([^<]+)<\/updated>/.exec(entry)?.[1] ?? '');
+    expect(dates.length).toBeGreaterThan(1);
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
   test('every post card shows a reading time', () => {
     const problems: string[] = [];
     let cards = 0;

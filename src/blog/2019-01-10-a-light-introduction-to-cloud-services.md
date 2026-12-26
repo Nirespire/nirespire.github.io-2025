@@ -3,6 +3,7 @@ layout: layouts/post.njk
 title: "A Light Introduction to Cloud Services"
 subtitle: "What are the types of tools that cloud platforms provide and what software problems can they solve for you"
 date: 2019-01-10
+dateModified: 2026-12-25
 coverImage: /assets/images/cloudservices.jpg
 coverImageAlt: "Photo by Samuel Ferrara on Unsplash"
 tags: ["cloud", "software engineering", "aws", "gcp", "azure", "infrastructure"]

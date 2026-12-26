@@ -2,6 +2,6 @@
   "name": "ci-tool-lhci",
   "private": true,
   "devDependencies": {
-    "@lhci/cli": "0.15.1"
+    "@lhci/cli": "0.18.0"
   }
 }

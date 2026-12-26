@@ -3,6 +3,7 @@ layout: layouts/post.njk
 title: "Getting Started With Open Source"
 subtitle: "A beginner's guide to participating in open source"
 date: 2019-02-26
+dateModified: 2026-06-01
 coverImage: /assets/images/opensource.jpg
 coverImageAlt: "Photo by Alina Grubnyak on Unsplash"
 tags: ["open source", "github", "software engineering"]

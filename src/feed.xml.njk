@@ -14,7 +14,8 @@ eleventyExcludeFromCollections: true
     <name>Sanjay Nair</name>
     <email>email@sanjaynair.dev</email>
   </author>
-  {%- for post in collections.blog | reverse %}
+  {#- Already newest first (.eleventy.js), which is what readers taking the first N expect. #}
+  {%- for post in collections.blog %}
   {% set absolutePostUrl %}{{ post.url | absoluteUrl("https://sanjaynair.me") }}{% endset %}
   <entry>
     <title>{{ post.data.title }}</title>

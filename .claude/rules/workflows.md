@@ -35,9 +35,9 @@ undocumented for two months, #475).
   (`workflow-deploy-dispatch`).
 - `.github/workflows/pr-test.yml` — `verify` on every PR.
 - `.github/workflows/lighthouse.yml` — Lighthouse CI on every PR, thresholds in
-  `lighthouserc.json`. Resource-weight budgets, `lcp-lazy-loaded` and the
+  `lighthouserc.json`. Resource-weight budgets, `lcp-discovery-insight` and the
   accessibility, best-practices and SEO scores (near-deterministic) are errors;
-  the performance score, LCP and `uses-responsive-images` are warnings
+  the performance score, LCP and `image-delivery-insight` are warnings
   (timing-based, flaky on shared runners). Since a warning cannot fail the
   check, `scripts/lighthouse-summary.js` writes each URL's scores, LCP and
   document size to the job summary and the reports upload as the
@@ -72,6 +72,8 @@ undocumented for two months, #475).
 - `.github/workflows/claude-code-review.yml` — Claude review on PRs, skipped
   for bot authors (`github.event.pull_request.user.type != 'Bot'`). Keep that
   guard: `docs/decisions/0003-review-workflow-skips-bots.md`.
+  Its prompt is inline; no workflow loads a plugin or marketplace, which
+  nothing can pin (`workflow-pinned-tools`, #599).
 - `.github/workflows/claude.yml` — the `@claude` agent: a mention in an issue
   (opened/assigned), issue/PR comment, review comment or review runs
   `claude-code-action` with read-only `contents`/`pull-requests`/`issues`,

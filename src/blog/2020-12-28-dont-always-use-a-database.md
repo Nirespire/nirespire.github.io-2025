@@ -3,6 +3,7 @@ layout: layouts/post.njk
 title: "Don't (always) use a Database"
 subtitle: "A software storage solution might be less obvious than you think"
 date: 2020-12-28
+dateModified: 2026-06-01
 tags: ["software engineering", "databases", "architecture"]
 ---
 
