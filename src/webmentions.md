@@ -2,6 +2,7 @@
 layout: layouts/base.njk
 title: Webmentions
 permalink: /webmentions/
+description: "What webmentions are and how to send one in reply to a post on sanjaynair.me."
 ---
 
 <h1 class="text-3xl font-bold mb-12 text-center">Webmentions</h1>

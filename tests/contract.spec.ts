@@ -287,6 +287,21 @@ test.describe('Built site contract', () => {
     expect(tagLocs.filter((loc) => /%20|\s/.test(loc))).toEqual([]);
   });
 
+  // #563: every post shipped the same site-wide description.
+  test('each page has its own meta description', () => {
+    const seen = new Map<string, string>();
+    for (const { url, html } of pages) {
+      if (url === '/404.html' || redirectTarget(html)) continue;
+      const meta = tags(html, 'meta').find((tag) => attr(tag, 'name') === 'description');
+      const description = meta ? (attr(meta, 'content') ?? '') : '';
+      expect(description, `${url} uses the fallback description`).not.toMatch(
+        /^Software engineering leader based in Atlanta/
+      );
+      expect(seen.get(description), `${url} repeats a description`).toBeUndefined();
+      seen.set(description, url);
+    }
+  });
+
   // #562: every post shipped an extra copy of its body in a hidden element
   // that nothing read.
   test('every hidden copy-source element has a button that reads it', () => {
