@@ -72,6 +72,8 @@ undocumented for two months, #475).
 - `.github/workflows/claude-code-review.yml` — Claude review on PRs, skipped
   for bot authors (`github.event.pull_request.user.type != 'Bot'`). Keep that
   guard: `docs/decisions/0003-review-workflow-skips-bots.md`.
+  Its prompt is inline; no workflow loads a plugin or marketplace, which
+  nothing can pin (`workflow-pinned-tools`, #599).
 - `.github/workflows/claude.yml` — the `@claude` agent: a mention in an issue
   (opened/assigned), issue/PR comment, review comment or review runs
   `claude-code-action` with read-only `contents`/`pull-requests`/`issues`,
