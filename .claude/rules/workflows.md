@@ -94,6 +94,10 @@ undocumented for two months, #475).
   authenticate git inside their push step only, via
   `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_0`/`GIT_CONFIG_VALUE_0`
   (`workflow-credentials`, #424).
+- The content-sync jobs push over SSH with the `SYNC_DEPLOY_KEY` secret
+  (`github-pages` environment), the only actor the ruleset lets past; without
+  it they fall back to the token. A deploy-key push does start workflows, so
+  the `deploy.yml` dispatch is for the fallback only (`workflow-push-main`).
 - Every `npx playwright install` (its `--with-deps` runs apt) is wrapped in
   `timeout` with one retry — a stalled apt mirror once hung it until the job
   timeout cancelled a main deploy; composite steps cannot take

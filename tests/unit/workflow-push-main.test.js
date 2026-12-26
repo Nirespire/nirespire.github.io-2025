@@ -38,6 +38,12 @@ for (const file of fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))) {
   const pushes = /^\s*(?:if\s.*)?git push\b/m.test(src) || /&& git push\b/.test(src);
   if (!pushes) continue;
 
+  test(`${file}: pushes to main with the deploy key the ruleset lets through`, () => {
+    assert.match(src, /SYNC_DEPLOY_KEY: \$\{\{ secrets\.SYNC_DEPLOY_KEY \}\}/);
+    assert.match(src, /GIT_CONFIG_KEY_1="url\.git@github\.com:\.pushInsteadOf"/);
+    assert.match(src, /^ {4}environment: github-pages$/m, 'the secret lives in that environment');
+  });
+
   if (triggersOnPush(src)) {
     test(`${file}: a push-triggered job that pushes checks out ref: main`, () => {
       for (const body of checkoutBodies(src)) {

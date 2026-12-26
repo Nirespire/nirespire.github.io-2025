@@ -114,22 +114,31 @@ warning instead of failing, and the PRs wait for a manual merge.
 `main`'s ruleset lives in [`.github/rulesets/main.json`](./.github/rulesets/main.json)
 so it is reviewed like code. It requires a pull request (merge commits only), the
 PR checks (`test`, `lighthouse` and both CodeQL `analyze` jobs), and blocks
-deletion and force-pushes. The GitHub Actions app may bypass it, so the content-sync
-workflows can keep pushing data commits to `main`.
+deletion and force-pushes. Only a deploy key may bypass it, so the content-sync
+workflows can keep pushing data commits to `main`. (GitHub does not accept its own
+Actions app as a bypass actor on a personal repository.)
 
 GitHub does not read the file; a person applies it, and again whenever it
-changes:
+changes. The key comes first, or the content-sync workflows can no longer push.
 
-1. In **Settings → Rules → Rulesets**, choose **New ruleset → Import a ruleset**
-   and pick the file. If the old "Main" ruleset's name is in the way, rename it
-   first; rulesets stack, so keeping it until step 3 leaves no gap.
-2. Before saving, check that the bypass list shows **GitHub Actions**. Do not
-   keep the ruleset without it: the content-sync workflows could no longer push
-   to `main`.
-3. Save, then delete the old ruleset.
+1. **Create the key**, once, on a computer with the `gh` CLI signed in:
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "content sync" -f sync-key
+   gh repo deploy-key add sync-key.pub --allow-write --title "Content sync" -R Nirespire/nirespire.github.io-2025
+   gh secret set SYNC_DEPLOY_KEY --env github-pages -R Nirespire/nirespire.github.io-2025 < sync-key
+   rm sync-key sync-key.pub
+   ```
+
+2. **Import the ruleset**: in **Settings → Rules → Rulesets**, choose **New
+   ruleset → Import a ruleset** and pick the file. Before saving, check that the
+   bypass list shows **Deploy keys**.
+3. Keep the older "Main old" ruleset. Rulesets stack, and it blocks deletion and
+   force-pushes with no bypass at all. When re-importing, delete only the
+   previous import, after the new one is saved.
 4. Run **Actions → Branch ruleset drift → Run workflow**. It compares the rules
    and required checks, not the bypass list, so also confirm that the next
-   content-sync run pushes.
+   content-sync commit reaches `main`.
 
 The drift check also runs weekly and fails while `main` does not enforce the
 file.
