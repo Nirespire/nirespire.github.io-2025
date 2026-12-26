@@ -39,3 +39,16 @@ test('every CI tool is pinned to an exact version with a lockfile', () => {
     assert.ok(fs.existsSync(path.join(dir, 'package-lock.json')), `${name} has no lockfile`);
   }
 });
+
+// #599: the review job installed a plugin from another repository's default
+// branch, next to the OAuth token. No pin or cooldown applies to that.
+test('no workflow loads a plugin or marketplace at run time', () => {
+  const dir = path.join(github, 'workflows');
+  for (const file of fs.readdirSync(dir)) {
+    assert.doesNotMatch(
+      fs.readFileSync(path.join(dir, file), 'utf8'),
+      /^\s*(?:plugins|plugin_marketplaces):/m,
+      `${file}: inline the prompt instead`
+    );
+  }
+});
