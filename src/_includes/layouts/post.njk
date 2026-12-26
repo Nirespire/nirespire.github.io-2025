@@ -3,32 +3,28 @@
 {% block content %}
 <div class="container mx-auto px-4">
 
-  <article class="prose lg:prose-xl mx-auto max-w-4xl py-8" itemscope
-    itemtype="https://schema.org/BlogPosting">
-    <meta itemprop="author" content="Sanjay Nair">
-    <meta itemprop="datePublished" content="{{ date | date('yyyy-MM-dd') }}">
-    <meta itemprop="mainEntityOfPage" content="{{ page.url | absoluteUrl('https://sanjaynair.me') }}">
-
+  {# Structured data lives in base.njk's JSON-LD alone: microdata here would
+     declare the same post a second time, with different properties (#597). #}
+  <article class="prose lg:prose-xl mx-auto max-w-4xl py-8">
     <header class="not-prose mb-8">
       {# Colors here are theme tokens, never Tailwind's fixed grays: the palette
          flips between the dark and light themes, so a hardcoded gray-400/500
          lands below WCAG AA in whichever theme it was not picked for. #}
-      <h1 class="text-4xl font-bold" itemprop="headline">{{ title }}</h1>
+      <h1 class="text-4xl font-bold">{{ title }}</h1>
       {% if subtitle %}
-      <p class="text-text-secondary text-xl mt-2" itemprop="alternativeHeadline">{{ subtitle }}</p>
+      <p class="post-subtitle text-text-secondary text-xl mt-2">{{ subtitle }}</p>
       {% endif %}
       <div class="flex flex-col gap-2 text-sm text-text-secondary mt-4">
         <div>
-          <time datetime="{{ date | date('yyyy-MM-dd') }}" itemprop="datePublished">{{ date | date("MMMM d, yyyy")
+          <time datetime="{{ date | date('yyyy-MM-dd') }}">{{ date | date("MMMM d, yyyy")
             }}</time>
-          • <span itemprop="timeRequired">{{ content | striptags | wordcount | readingTime }} min read</span>
+          • <span class="post-reading-time">{{ content | striptags | wordcount | readingTime }} min read</span>
         </div>
         <div class="flex justify-between items-center">
           <p class="text-accent">
             Tags:
             {% for tag in tags %}
-            <a href="/tags/{{ tag | slugify }}/" class="mr-1 bg-bg-interactive-strong px-2 py-1 rounded text-text-interactive-strong text-xs post-tag"
-              itemprop="keywords">{{ tag }}</a>
+            <a href="/tags/{{ tag | slugify }}/" class="mr-1 bg-bg-interactive-strong px-2 py-1 rounded text-text-interactive-strong text-xs post-tag">{{ tag }}</a>
             {% endfor %}
           </p>
           <button type="button" data-copy-target="llm-markdown-content" class="flex items-center gap-1 bg-bg-interactive-strong text-text-interactive-strong py-1 px-2 rounded text-xs hover:bg-accent hover:text-white transition-colors duration-300 border border-border-subtle">
@@ -44,12 +40,12 @@
 
     {% if coverImage %}
     <div class="relative w-full h-48 md:h-64 -mt-8 mb-8 overflow-hidden">
-      <img src="{{ coverImage }}" alt="{{ coverImageAlt }}" class="absolute w-full h-full object-cover" itemprop="image" loading="eager" fetchpriority="high" decoding="async">
+      <img src="{{ coverImage }}" alt="{{ coverImageAlt }}" class="post-cover absolute w-full h-full object-cover" loading="eager" fetchpriority="high" decoding="async">
       <div class="absolute inset-0"></div>
     </div>
     {% endif %}
 
-    <div class="prose-lg" itemprop="articleBody">
+    <div class="prose-lg">
       {{ content | safe }}
     </div>
 

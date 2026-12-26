@@ -3,6 +3,7 @@ layout: layouts/post.njk
 title: "Tracing and Observability"
 subtitle: "Diving deeper beyond the surface of microservice interactions"
 date: 2020-02-25
+dateModified: 2026-10-31
 coverImage: /assets/images/tracingandobservability.jpg
 coverImageAlt: "Photo by Denys Nevozhai on Unsplash"
 tags: ["microservices", "observability", "software engineering"]

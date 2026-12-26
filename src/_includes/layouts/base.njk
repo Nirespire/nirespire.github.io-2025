@@ -89,12 +89,15 @@
       "name": {{ ((title + " | " + "Sanjay Nair") if title else "Sanjay Nair") | jsonString | safe }},
       "description": {{ pageDescription | jsonString | safe }}
       {% if layout === "layouts/post.njk" %},
+      "headline": {{ title | jsonString | safe }},
+      "mainEntityOfPage": {{ canonicalUrl | jsonString | safe }},
       "author": {
         "@type": "Person",
         "name": "Sanjay Nair",
         "url": "https://sanjaynair.me"
       },
       "datePublished": {{ page.date | date("yyyy-MM-dd") | jsonString | safe }},
+      "dateModified": {{ (dateModified or page.date) | date("yyyy-MM-dd") | jsonString | safe }},
       "image": {{ (coverImage or "/assets/images/profile.png") | absoluteUrl("https://sanjaynair.me") | jsonString | safe }}
       {% endif %}
     }

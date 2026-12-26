@@ -3,6 +3,7 @@ layout: layouts/post.njk
 title: "How to Open Source Your Code"
 subtitle: "In 6 steps"
 date: 2019-04-01
+dateModified: 2026-06-01
 coverImage: /assets/images/opensource2.jpg
 coverImageAlt: "Photo by Alex Holyoake on Unsplash"
 tags: ["open source", "software engineering", "github"]
