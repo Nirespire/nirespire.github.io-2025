@@ -123,6 +123,28 @@ force-pushes), then **New ruleset → Import a ruleset** and pick the file. Re-i
 it whenever the file changes. The weekly "Branch ruleset drift" workflow fails
 while `main` does not enforce it.
 
+## Clone size and leftover branches
+
+A default clone downloads every branch, so one old branch can undo the history
+purge: the `pr-previews` **branch**, left from an earlier preview design, holds
+several hundred MiB of screenshots. The `pr-previews` **tag** and release share
+its name and are in use, so keep those and always name the full ref.
+
+Deleting a branch cannot be undone once GitHub discards its commits.
+
+```bash
+# Keep an offline copy of the pre-purge history before deleting its branch
+git fetch origin backup/pre-purge-2026-07-12
+git bundle create ../pre-purge-2026-07-12.bundle origin/backup/pre-purge-2026-07-12
+git bundle verify ../pre-purge-2026-07-12.bundle
+
+git push origin --delete refs/heads/pr-previews
+git push origin --delete refs/heads/backup/pre-purge-2026-07-12
+```
+
+To see what a fresh clone now costs:
+`git clone --mirror <url> size-check && git -C size-check count-objects -vH`.
+
 ## Working in this repo
 
 [`CLAUDE.md`](./CLAUDE.md) is the entry point to the detailed reference —
