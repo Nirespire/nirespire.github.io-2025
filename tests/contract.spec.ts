@@ -165,6 +165,18 @@ test.describe('Built site contract', () => {
 
   // #567: the home and tag-page cards printed a `readingTime` data key that
   // nothing defines, so the label was silently missing.
+  // #596: a second `reverse` put the 2018 posts first, so anything taking the
+  // first N entries as the latest showed the oldest ones.
+  test('the Atom feed lists the newest entry first', () => {
+    const feed = fs.readFileSync(path.join(SITE, 'feed.xml'), 'utf8');
+    const dates = feed
+      .split('<entry>')
+      .slice(1)
+      .map((entry) => /<updated>([^<]+)<\/updated>/.exec(entry)?.[1] ?? '');
+    expect(dates.length).toBeGreaterThan(1);
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
   test('every post card shows a reading time', () => {
     const problems: string[] = [];
     let cards = 0;
