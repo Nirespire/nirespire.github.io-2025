@@ -72,9 +72,11 @@ test('deletion and force-pushes stay blocked', () => {
   assert.ok(rule('non_fast_forward'));
 });
 
-test('only the GitHub Actions app may bypass (content-sync pushes)', () => {
+// Not the GitHub Actions app: GitHub rejects it as a bypass actor on a
+// repository owned by a person, so the content-sync jobs push with a deploy key.
+test('only a deploy key may bypass (content-sync pushes)', () => {
   assert.deepStrictEqual(
     ruleset.bypass_actors.map((a) => [a.actor_type, a.actor_id]),
-    [['Integration', GITHUB_ACTIONS_APP_ID]]
+    [['DeployKey', null]]
   );
 });

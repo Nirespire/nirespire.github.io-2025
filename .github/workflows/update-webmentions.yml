@@ -44,6 +44,7 @@ jobs:
         id: commit
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SYNC_DEPLOY_KEY: ${{ secrets.SYNC_DEPLOY_KEY }}
         run: |
           # Checkout ran with persist-credentials: false, so the write token was
           # never in .git/config while npm ci ran dependency install scripts.
@@ -53,6 +54,19 @@ jobs:
           export GIT_CONFIG_COUNT=1
           export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          # The ruleset on main lets only a deploy key push (README: Branch
+          # ruleset). Until the secret exists, push with the token as before.
+          if [ -n "$SYNC_DEPLOY_KEY" ]; then
+            key="$RUNNER_TEMP/sync-deploy-key"
+            trap 'rm -f "$key"' EXIT
+            (umask 077 && printf '%s\n' "$SYNC_DEPLOY_KEY" > "$key")
+            echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$key.known_hosts"
+            export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$key.known_hosts"
+            export GIT_CONFIG_COUNT=2
+            export GIT_CONFIG_KEY_1="url.git@github.com:.pushInsteadOf"
+            export GIT_CONFIG_VALUE_1="https://github.com/"
+            echo "pushed_by=deploy-key" >> $GITHUB_OUTPUT
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           
@@ -66,8 +80,9 @@ jobs:
             echo "changes_made=false" >> $GITHUB_OUTPUT
           fi
 
+      # A deploy-key push starts deploy.yml by itself; a token push does not.
       - name: Trigger deploy workflow
-        if: steps.commit.outputs.changes_made == 'true'
+        if: steps.commit.outputs.changes_made == 'true' && steps.commit.outputs.pushed_by != 'deploy-key'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
