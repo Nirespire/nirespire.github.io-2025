@@ -50,7 +50,7 @@
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
-    "markdown-it": "^15.1.0"
+    "markdown-it": "^15.1.1"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.2.0",
