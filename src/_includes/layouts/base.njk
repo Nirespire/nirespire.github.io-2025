@@ -21,7 +21,6 @@
   {%- set umamiCsp = (" " + analytics.umami.origin) if analytics.umami.enabled else "" %}
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://giscus.app{{ umamiCsp }}; style-src 'self' 'unsafe-inline' https://giscus.app; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://giscus.app https://api.github.com{{ umamiCsp }}; frame-src https://giscus.app; form-action 'self'; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
   {#- A page that sets `redirectTo` (src/tags/tag-redirect.njk) is a stub
       standing in for a moved URL: GitHub Pages cannot send a 301, so it
@@ -38,7 +37,7 @@
   <meta name="description" content="{{ pageDescription }}">
   <meta name="author" content="Sanjay Nair">
   <meta name="keywords" content="software engineering, leadership, technology, {{ tags if tags else "web development, software development, engineering management" }}">
-  <meta name="robots" content="{{ "noindex, follow" if redirectTo else "index, follow" }}">
+  <meta name="robots" content="{{ "noindex, follow" if redirectTo or noindex else "index, follow" }}">
   <meta name="language" content="English">
 
   <!-- Open Graph / Facebook -->
@@ -67,10 +66,12 @@
   <meta name="theme-color" content="#2D2D2D">
   <!-- Not deferred: the theme class must be set before first paint. -->
   <script src="/assets/js/theme-init.js"></script>
-  <link rel="preload" href="/assets/css/tailwind-built.css" as="style">
 
   <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
+  {#- The error page is not a document of its own, so it names none. #}
+  {%- if not noindex %}
   <link rel="canonical" href="{{ canonicalUrl }}">
+  {%- endif %}
   <link rel="stylesheet" href="/assets/css/tailwind-built.css">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 
