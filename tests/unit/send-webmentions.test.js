@@ -1,7 +1,13 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
 const {
+  main,
+  RUN_BUDGET_MS,
   splitLinkHeader,
   findWebmentionInLinkHeader,
   findWebmentionInHtml,
@@ -207,4 +213,71 @@ test('sendWebmention surfaces non-2xx endpoint responses as failures', async (t)
   const result = await sendWebmention('https://me.example/reads', 'https://target.example/post');
   assert.equal(result.success, false);
   assert.equal(result.status, 500);
+});
+
+// #595: run `main` against temporary files with a controllable clock.
+function sandbox(t, urls) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'webmentions-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const itemsPath = path.join(dir, 'raindrop.json');
+  const recordPath = path.join(dir, 'sent.json');
+  fs.writeFileSync(itemsPath, JSON.stringify(urls.map((url) => ({ url }))));
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'error', () => {});
+  const clock = { time: Date.parse('2026-01-01T00:00:00Z') };
+  return {
+    clock,
+    run: () => main({ itemsPath, recordPath, now: () => clock.time }),
+    record: () => JSON.parse(fs.readFileSync(recordPath, 'utf8')),
+  };
+}
+
+const DAY = 86_400_000;
+
+test('a target with no endpoint is not requested again until 30 days pass', async (t) => {
+  let requests = 0;
+  mockFetch(t, async () => {
+    requests += 1;
+    return htmlResponse('<p>no endpoint here</p>');
+  });
+  const { clock, run, record } = sandbox(t, ['https://a.example/post']);
+
+  await run();
+  clock.time += DAY;
+  await run();
+  assert.equal(requests, 1);
+  assert.equal(record()['https://a.example/post'].reason, 'no-endpoint');
+
+  clock.time += 30 * DAY;
+  await run();
+  assert.equal(requests, 2);
+});
+
+test('an error page counts as a failure to retry in a week, not as no endpoint', async (t) => {
+  let requests = 0;
+  mockFetch(t, async () => {
+    requests += 1;
+    return new Response('down', { status: 503, headers: { 'content-type': 'text/html' } });
+  });
+  const { clock, run, record } = sandbox(t, ['https://a.example/post']);
+
+  await run();
+  assert.equal(record()['https://a.example/post'].reason, 'error');
+  clock.time += 7 * DAY;
+  await run();
+  assert.equal(requests, 2);
+});
+
+test('a run stops at its time budget, keeps its progress and resumes', async (t) => {
+  const urls = ['https://a.example/1', 'https://a.example/2'];
+  const { clock, run, record } = sandbox(t, urls);
+  mockFetch(t, async () => {
+    clock.time += RUN_BUDGET_MS;
+    return htmlResponse('<p>slow</p>');
+  });
+
+  await run();
+  assert.deepEqual(Object.keys(record()), [urls[0]]);
+  await run();
+  assert.deepEqual(Object.keys(record()), urls);
 });
