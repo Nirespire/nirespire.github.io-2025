@@ -34,9 +34,10 @@ untrusted third-party data before templates render it.
   generation is retried, then falls back to the entry's previous good value.
   The same predicate guards the committed file in
   `tests/unit/generate-hallucinations.test.js`.
-- **Latest reads (Raindrop.io)** — `scripts/fetch-raindrop.js` syncs the 5 most
-  recent bookmarks tagged `RAINDROP_SEARCH_TAG` into `src/_data/raindrop.json`,
-  daily or on dispatch (`update-raindrop.reads.yml`). Needs
+- **Latest reads (Raindrop.io)** — `scripts/fetch-raindrop.js` syncs every
+  bookmark tagged `RAINDROP_SEARCH_TAG` into `src/_data/raindrop.json`, daily or
+  on dispatch (`update-raindrop.reads.yml`). The file grows without limit:
+  `/reads/` lists them all, the homepage the latest 5. Needs
   `RAINDROP_TEST_TOKEN` (secret) and `RAINDROP_SEARCH_TAG` (variable). Raindrop
   is the source of truth for per-read notes: the app's note field syncs down
   as each item's `note` and renders as "My note" on `/reads/` plus a teaser on
