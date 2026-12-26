@@ -3,6 +3,7 @@ layout: layouts/post.njk
 title: "Asynchronous JavaScript"
 subtitle: "Callbacks vs Promises vs Async/Await"
 date: 2018-04-01
+dateModified: 2026-09-21
 tags: ["javascript", "web development", "software engineering"]
 ---
 

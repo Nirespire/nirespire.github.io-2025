@@ -2,6 +2,7 @@
 layout: layouts/post.njk
 title: "Automating Dependency Upgrades with Dependabot and CI"
 date: 2020-01-08
+dateModified: 2026-12-25
 coverImage: /assets/images/githubdependabot.jpg
 coverImageAlt: "GitHub Dependabot security alerts illustration"
 tags: ["github", "security", "automation", "dependabot", "continuous integration", "devops"]

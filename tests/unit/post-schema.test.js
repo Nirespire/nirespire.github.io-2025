@@ -83,3 +83,10 @@ test('validatePost throws with every problem, and skips non-post pages', () => {
   );
   assert.doesNotThrow(() => validatePost({ page: { inputPath: './src/blog/index.njk' } }));
 });
+
+test('dateModified is optional, but must be a date on or after `date`', () => {
+  const problems = (dateModified) => postProblems({ ...valid(), dateModified });
+  assert.deepStrictEqual(problems(new Date('2026-01-01T00:00:00Z')), []);
+  assert.match(problems('December 2026').join(), /`dateModified`.*valid date/);
+  assert.match(problems(new Date('2025-01-01T00:00:00Z')).join(), /not be earlier/);
+});

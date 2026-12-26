@@ -17,7 +17,9 @@ paths:
   `coverImage` is set, and `rel="noopener noreferrer"` on any hardcoded
   `target="_blank"`.
 - Older posts carry a dated "Editor's note": import the `editorial_note` macro,
-  then `{% call editorial_note("Month YYYY") %}…{% endcall %}`.
+  then `{% call editorial_note("Month YYYY") %}…{% endcall %}`. When a post gets
+  one, or any other substantive edit, set `dateModified: YYYY-MM-DD` in its front
+  matter; the JSON-LD falls back to `date` without it.
 - **Images**: sources stay full size (meta tags need the original; the build
   generates responsive variants — `.claude/rules/templates.md`). Each must fit
   its budget in `scripts/image-budgets.js` (shared with

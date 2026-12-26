@@ -50,6 +50,20 @@ test.describe('Schema.org JSON-LD', () => {
     expect(data.name).not.toMatch(/&(amp|quot|#\d+);/);
   });
 
+  // #597: the post was described twice (JSON-LD and microdata), and neither
+  // copy had a headline or a modification date.
+  test('a blog post is described once, with a headline and dateModified', async ({ page }) => {
+    await page.goto(AMPERSAND_POST);
+    const data = await readJsonLd(page);
+    const title = await page.getByRole('heading', { level: 1 }).innerText();
+
+    expect(data.headline).toBe(title);
+    expect(data.dateModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(String(data.dateModified) >= String(data.datePublished)).toBe(true);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+    await expect(page.locator('[itemtype$="BlogPosting"]')).toHaveCount(0);
+  });
+
   test('a blog post carries the author and date fields', async ({ page }) => {
     await page.goto(AMPERSAND_POST);
     const data = await readJsonLd(page);
