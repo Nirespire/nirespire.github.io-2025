@@ -132,7 +132,12 @@ changes. The key comes first, or the content-sync workflows can no longer push.
 
 2. **Import the ruleset**: in **Settings → Rules → Rulesets**, choose **New
    ruleset → Import a ruleset** and pick the file. Before saving, check that the
-   bypass list shows **Deploy keys**.
+   bypass list shows **Deploy keys**. Or, from the root of an up-to-date
+   checkout of `main`:
+
+   ```bash
+   gh api -X POST repos/Nirespire/nirespire.github.io-2025/rulesets --input .github/rulesets/main.json
+   ```
 3. Keep the older "Main old" ruleset. Rulesets stack, and it blocks deletion and
    force-pushes with no bypass at all. When re-importing, delete only the
    previous import, after the new one is saved.
