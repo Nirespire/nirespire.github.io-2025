@@ -10,8 +10,7 @@ paths:
 ## Filters (`src/_lib/filters.js`)
 
 Pure implementations registered in `.eleventy.js` — `wordcount`, `readingTime`,
-`formatDate`, `split`, `jsonString`, `jsonValue`, `llmMarkdown`, `mentionsFor`,
-`newestModified` —
+`formatDate`, `split`, `jsonString`, `jsonValue`, `llmMarkdown`, `mentionsFor` —
 kept separate so they are
 unit-testable without a build (`tests/unit/eleventy-filters.test.js`).
 
@@ -22,6 +21,8 @@ escapes `< > &` as `\uXXXX`, so a value can neither break the JSON nor close the
 `<script>` early. Whole values in a `type="application/json"` data block (the
 404 quotes) use `| jsonValue | safe`, the same escaping; `| dump` inside any
 `<script>` fails `content-guards`.
+
+**Feed dates**: `newestModified` gives the feed-level `<updated>` (#613).
 
 ## Images (`eleventyImageTransformPlugin`)
 

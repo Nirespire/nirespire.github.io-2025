@@ -98,6 +98,12 @@ function formatDate(dateObj, format = 'LLL d, yyyy') {
   );
 }
 
+// The latest modification date across posts, for the feed-level <updated>: an
+// edit to an old post changes the feed (#613).
+function newestModified(posts) {
+  return new Date(Math.max(...posts.map((post) => new Date(post.data.dateModified ?? post.date))));
+}
+
 // Split a string, guarding non-string input to an empty array.
 function split(str, separator) {
   if (typeof str !== 'string') {
@@ -204,14 +210,7 @@ function mentionsFor(groups, url) {
   return { likes, reposts, replies, total: likes.length + reposts.length + replies.length };
 }
 
-// The latest modification date across posts, for the feed-level <updated>: an
-// edit to an old post changes the feed (#613).
-function newestModified(posts) {
-  return new Date(Math.max(...posts.map((post) => new Date(post.data.dateModified ?? post.date))));
-}
-
 module.exports = {
-  newestModified,
   llmMarkdown,
   mentionsFor,
   wordcount,
@@ -221,4 +220,5 @@ module.exports = {
   jsonString,
   jsonValue,
   renderUntrustedMarkdown,
+  newestModified,
 };

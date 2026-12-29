@@ -5,13 +5,13 @@ const {
   wordcount,
   readingTime,
   formatDate,
+  newestModified,
   split,
   jsonString,
   jsonValue,
   renderUntrustedMarkdown,
   llmMarkdown,
   mentionsFor,
-  newestModified,
 } = require('./src/_lib/filters');
 const { IMAGE_WIDTHS, IMAGE_SIZES } = require('./scripts/image-budgets');
 
@@ -127,6 +127,7 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter('date', formatDate);
+  eleventyConfig.addFilter('newestModified', newestModified);
 
   eleventyConfig.addFilter('getUniqueTags', function (posts) {
     const tags = {};
@@ -165,7 +166,6 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('wordcount', wordcount);
   eleventyConfig.addFilter('readingTime', readingTime);
   eleventyConfig.addFilter('split', split);
-  eleventyConfig.addFilter('newestModified', newestModified);
 
   return {
     dir: {
