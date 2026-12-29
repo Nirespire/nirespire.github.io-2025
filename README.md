@@ -146,21 +146,18 @@ file.
 ## Clone size and leftover branches
 
 A default clone downloads every branch, so one old branch can undo the history
-purge: the `pr-previews` **branch**, left from an earlier preview design, holds
-several hundred MiB of screenshots. The `pr-previews` **tag** and release share
-its name and are in use, so keep those and always name the full ref.
-
-Deleting a branch cannot be undone once GitHub discards its commits.
+purge. `backup/pre-purge-2026-07-12` still holds the pre-purge history. Removing
+it is optional, and deleting a branch cannot be undone once GitHub discards its
+commits, so keep an offline copy first:
 
 ```bash
-# Keep an offline copy of the pre-purge history before deleting its branch
 git fetch origin backup/pre-purge-2026-07-12
 git bundle create ../pre-purge-2026-07-12.bundle origin/backup/pre-purge-2026-07-12
 git bundle verify ../pre-purge-2026-07-12.bundle
-
-git push origin --delete refs/heads/pr-previews
 git push origin --delete refs/heads/backup/pre-purge-2026-07-12
 ```
+
+Keep the `pr-previews` **tag** and release: the PR preview workflow uses them.
 
 To see what a fresh clone now costs:
 `git clone --mirror <url> size-check && git -C size-check count-objects -vH`.
