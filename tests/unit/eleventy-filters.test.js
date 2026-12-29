@@ -10,6 +10,7 @@ const {
   jsonString,
   jsonValue,
   renderUntrustedMarkdown,
+  firstCoverUrl,
 } = require('../../src/_lib/filters.js');
 
 test('wordcount counts whitespace-separated words', () => {
@@ -185,4 +186,14 @@ test('llmMarkdown leaves fenced code untouched and tolerates non-strings', () =>
   const source = ['```njk', '{% from "a.njk" import b %}', '```'].join('\n');
   assert.equal(llmMarkdown(source), source);
   assert.equal(llmMarkdown(undefined), '');
+});
+
+test('firstCoverUrl skips posts without a cover', () => {
+  const posts = [
+    { url: '/a/', data: {} },
+    { url: '/b/', data: { coverImage: '/b.png' } },
+    { url: '/c/', data: { coverImage: '/c.png' } },
+  ];
+  assert.strictEqual(firstCoverUrl(posts), '/b/');
+  assert.strictEqual(firstCoverUrl([posts[0]]), undefined);
 });

@@ -202,6 +202,24 @@ test.describe('Built site contract', () => {
     expect(problems).toEqual([]);
   });
 
+  // #616: only the first card was eager, so a listing whose newest post had no
+  // cover lazy-loaded its LCP image.
+  test('no listing page lazy-loads its first cover image', () => {
+    const lazy: string[] = [];
+    let checked = 0;
+    for (const { url, html } of pages) {
+      if (url !== '/blog/' && !/^\/tags\/.+/.test(url)) continue;
+      const cover = tags(html, 'img').find((img) => /\bh-48\b/.test(attr(img, 'class') ?? ''));
+      if (!cover) continue;
+      checked++;
+      if (attr(cover, 'loading') !== 'eager' || attr(cover, 'fetchpriority') !== 'high') {
+        lazy.push(url);
+      }
+    }
+    expect(checked).toBeGreaterThan(5);
+    expect(lazy).toEqual([]);
+  });
+
   test('every <img> has an alt attribute', () => {
     for (const { url, html } of pages) {
       for (const img of tags(html, 'img')) {

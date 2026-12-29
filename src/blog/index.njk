@@ -23,6 +23,7 @@ description: "All of Sanjay Nair's blog posts on software engineering, leadershi
 </div>
 
 <div class="space-y-8" id="blogPosts">
+  {% set lcpUrl = collections.blog | firstCoverUrl %}
   {% for post in collections.blog %}
     <article class="border-b border-border-subtle pb-4 blog-post" data-title="{{ post.data.title | lower }}" data-tags="{{ post.data.tags | join(' ') | lower }}" data-url="{{ post.url }}">
       <h2 class="text-2xl font-semibold text-accent post-title">
@@ -41,9 +42,9 @@ description: "All of Sanjay Nair's blog posts on software engineering, leadershi
         {% endfor %}
       </p>
       {% if post.data.coverImage %}
-        {# The first card's cover is the LCP element on this page; lazy-loading
-           it costs seconds. Every other cover is below the fold. #}
-        <img src="{{ post.data.coverImage }}" alt="{{ post.data.coverImageAlt }}" class="w-full h-48 object-cover mb-4" sizes="(max-width: 784px) calc(100vw - 66px), 718px" eleventy:widths="400,640,800,1200" loading="{% if loop.first %}eager{% else %}lazy{% endif %}" {% if loop.first %}fetchpriority="high"{% endif %} decoding="async">
+        {# The first cover on the page is its LCP element, which is not always on
+           the first card; lazy-loading it costs seconds. #}
+        <img src="{{ post.data.coverImage }}" alt="{{ post.data.coverImageAlt }}" class="w-full h-48 object-cover mb-4" sizes="(max-width: 784px) calc(100vw - 66px), 718px" eleventy:widths="400,640,800,1200" loading="{% if post.url == lcpUrl %}eager{% else %}lazy{% endif %}" {% if post.url == lcpUrl %}fetchpriority="high"{% endif %} decoding="async">
       {% endif %}
       <p class="post-content">{{ post.templateContent | striptags | truncate(150) }}...</p>
       <a href="{{ post.url }}" class="text-accent hover:underline">Read more →</a>

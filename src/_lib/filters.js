@@ -204,7 +204,14 @@ function mentionsFor(groups, url) {
   return { likes, reposts, replies, total: likes.length + reposts.length + replies.length };
 }
 
+// The first post in a listing that has a cover: its image is the page's LCP
+// element (#616).
+function firstCoverUrl(posts) {
+  return posts.find((post) => post.data.coverImage)?.url;
+}
+
 module.exports = {
+  firstCoverUrl,
   llmMarkdown,
   mentionsFor,
   wordcount,
