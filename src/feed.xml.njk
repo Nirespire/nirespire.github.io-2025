@@ -8,7 +8,7 @@ eleventyExcludeFromCollections: true
   <subtitle>Software Engineering and Technology</subtitle>
   <link href="https://sanjaynair.me/feed.xml" rel="self"/>
   <link href="https://sanjaynair.me/"/>
-  <updated>{{ collections.blog | getNewestCollectionItemDate | dateToRfc3339 }}</updated>
+  <updated>{{ collections.blog | newestModified | dateToRfc3339 }}</updated>
   <id>https://sanjaynair.me/</id>
   <author>
     <name>Sanjay Nair</name>
@@ -20,7 +20,8 @@ eleventyExcludeFromCollections: true
   <entry>
     <title>{{ post.data.title }}</title>
     <link href="{{ absolutePostUrl }}"/>
-    <updated>{{ post.date | date("yyyy-MM-dd'T'HH:mm:ss'Z'") }}</updated>
+    <published>{{ post.date | date("yyyy-MM-dd'T'HH:mm:ss'Z'") }}</published>
+    <updated>{{ (post.data.dateModified or post.date) | date("yyyy-MM-dd'T'HH:mm:ss'Z'") }}</updated>
     <id>{{ absolutePostUrl }}</id>
     <content type="html">{{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) }}</content>
   </entry>

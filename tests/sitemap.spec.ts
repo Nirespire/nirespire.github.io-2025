@@ -16,8 +16,10 @@ test.describe('Sitemap', () => {
       const isPost = /^\/blog\/\d{4}-\d{2}-\d{2}-/.test(loc);
       if (isPost) {
         dated++;
-        // A post's date is part of its slug, so it must match.
-        expect(lastmod, `${loc} has no <lastmod>`).toBe(loc.slice(6, 16));
+        // A post's publication date is part of its slug. <lastmod> may be later
+        // (`dateModified`, #613; contract.spec.ts checks the value), not earlier.
+        expect(lastmod, `${loc} has no <lastmod>`).toBeTruthy();
+        expect((lastmod ?? '') >= loc.slice(6, 16), `${loc} <lastmod> ${lastmod}`).toBe(true);
       } else {
         expect(lastmod, `${loc} has an unstable <lastmod>`).toBeUndefined();
       }

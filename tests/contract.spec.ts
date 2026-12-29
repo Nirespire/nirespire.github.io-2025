@@ -172,8 +172,6 @@ test.describe('Built site contract', () => {
     }
   });
 
-  // #567: the home and tag-page cards printed a `readingTime` data key that
-  // nothing defines, so the label was silently missing.
   // #596: a second `reverse` put the 2018 posts first, so anything taking the
   // first N entries as the latest showed the oldest ones.
   test('the Atom feed lists the newest entry first', () => {
@@ -181,11 +179,40 @@ test.describe('Built site contract', () => {
     const dates = feed
       .split('<entry>')
       .slice(1)
-      .map((entry) => /<updated>([^<]+)<\/updated>/.exec(entry)?.[1] ?? '');
+      .map((entry) => /<published>([^<]+)<\/published>/.exec(entry)?.[1] ?? '');
     expect(dates.length).toBeGreaterThan(1);
     expect(dates).toEqual([...dates].sort().reverse());
   });
 
+  // #613: the sitemap and feed reported the publication date of edited posts.
+  test('the sitemap, feed and JSON-LD agree on when each post was modified', () => {
+    const feed = fs.readFileSync(path.join(SITE, 'feed.xml'), 'utf8');
+    const sitemap = fs.readFileSync(path.join(SITE, 'sitemap.xml'), 'utf8');
+    const lastmod = new Map(
+      [...sitemap.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [
+        m[1],
+        m[2],
+      ])
+    );
+    const entries = feed.split('<entry>').slice(1);
+    expect(entries.length).toBeGreaterThan(20);
+    const updated: string[] = [];
+    for (const entry of entries) {
+      const loc = /<id>([^<]+)<\/id>/.exec(entry)?.[1] ?? '';
+      const stamp = /<updated>([^<]+)<\/updated>/.exec(entry)?.[1] ?? '';
+      updated.push(stamp);
+      const page = pages.find((p) => new URL(p.url, ORIGIN).toString() === loc);
+      const modified = /"dateModified":\s*"([^"]+)"/.exec(page?.html ?? '')?.[1];
+      expect(modified, `${loc} JSON-LD dateModified`).toBeTruthy();
+      expect(lastmod.get(loc), `${loc} sitemap lastmod`).toBe(modified);
+      expect(stamp.slice(0, 10), `${loc} feed updated`).toBe(modified);
+    }
+    const feedUpdated = /<updated>([^<]+)<\/updated>/.exec(feed.split('<entry>')[0])?.[1] ?? '';
+    expect(feedUpdated.slice(0, 10)).toBe(updated.sort().at(-1)?.slice(0, 10));
+  });
+
+  // #567: the home and tag-page cards printed a `readingTime` data key that
+  // nothing defines, so the label was silently missing.
   test('every post card shows a reading time', () => {
     const problems: string[] = [];
     let cards = 0;

@@ -10,7 +10,8 @@ paths:
 ## Filters (`src/_lib/filters.js`)
 
 Pure implementations registered in `.eleventy.js` — `wordcount`, `readingTime`,
-`formatDate`, `split`, `jsonString`, `jsonValue`, `llmMarkdown`, `mentionsFor` —
+`formatDate`, `split`, `jsonString`, `jsonValue`, `llmMarkdown`, `mentionsFor`,
+`newestModified` —
 kept separate so they are
 unit-testable without a build (`tests/unit/eleventy-filters.test.js`).
 

@@ -204,7 +204,14 @@ function mentionsFor(groups, url) {
   return { likes, reposts, replies, total: likes.length + reposts.length + replies.length };
 }
 
+// The latest modification date across posts, for the feed-level <updated>: an
+// edit to an old post changes the feed (#613).
+function newestModified(posts) {
+  return new Date(Math.max(...posts.map((post) => new Date(post.data.dateModified ?? post.date))));
+}
+
 module.exports = {
+  newestModified,
   llmMarkdown,
   mentionsFor,
   wordcount,
