@@ -11,6 +11,7 @@ const {
   renderUntrustedMarkdown,
   llmMarkdown,
   mentionsFor,
+  firstCoverUrl,
 } = require('./src/_lib/filters');
 const { IMAGE_WIDTHS, IMAGE_SIZES } = require('./scripts/image-budgets');
 
@@ -164,6 +165,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('wordcount', wordcount);
   eleventyConfig.addFilter('readingTime', readingTime);
   eleventyConfig.addFilter('split', split);
+  eleventyConfig.addFilter('firstCoverUrl', firstCoverUrl);
 
   return {
     dir: {
