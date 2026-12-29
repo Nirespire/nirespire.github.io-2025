@@ -23,6 +23,8 @@ escapes `< > &` as `\uXXXX`, so a value can neither break the JSON nor close the
 404 quotes) use `| jsonValue | safe`, the same escaping; `| dump` inside any
 `<script>` fails `content-guards`.
 
+**Feed dates**: `newestModified` gives the feed-level `<updated>` (#613).
+
 ## Images (`eleventyImageTransformPlugin`)
 
 `.eleventy.js` runs `@11ty/eleventy-img` over rendered HTML: every `<img>`

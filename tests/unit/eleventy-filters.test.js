@@ -6,12 +6,21 @@ const {
   wordcount,
   readingTime,
   formatDate,
+  newestModified,
   split,
   jsonString,
   jsonValue,
   renderUntrustedMarkdown,
   firstCoverUrl,
 } = require('../../src/_lib/filters.js');
+
+test('newestModified prefers dateModified over the publication date', () => {
+  const posts = [
+    { date: new Date('2026-06-01'), data: {} },
+    { date: new Date('2018-01-01'), data: { dateModified: new Date('2026-12-25') } },
+  ];
+  assert.strictEqual(newestModified(posts).toISOString(), '2026-12-25T00:00:00.000Z');
+});
 
 test('wordcount counts whitespace-separated words', () => {
   assert.strictEqual(wordcount('one two three'), 3);

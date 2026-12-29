@@ -5,6 +5,7 @@ const {
   wordcount,
   readingTime,
   formatDate,
+  newestModified,
   split,
   jsonString,
   jsonValue,
@@ -127,6 +128,7 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter('date', formatDate);
+  eleventyConfig.addFilter('newestModified', newestModified);
 
   eleventyConfig.addFilter('getUniqueTags', function (posts) {
     const tags = {};
