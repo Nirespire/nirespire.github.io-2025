@@ -3,7 +3,7 @@ layout: layouts/post.njk
 title: "A Light Introduction to Cloud Services"
 subtitle: "What are the types of tools that cloud platforms provide and what software problems can they solve for you"
 date: 2019-01-10
-dateModified: 2026-12-25
+dateModified: 2027-01-01
 coverImage: /assets/images/cloudservices.jpg
 coverImageAlt: "Photo by Samuel Ferrara on Unsplash"
 tags: ["cloud", "software engineering", "aws", "gcp", "azure", "infrastructure"]
@@ -95,7 +95,11 @@ The paradigm of *serverless computing* is relatively new in the mainstream discu
 
 The basic idea behind serverless platforms boils down to this: cloud platforms make their money based on the amount of resources their customers use. That could be every CPU or GB of RAM you add to a VM times how long that VM is running. However, the simple fact is sometimes you don't need an application running 24/7 on a VM that's costing you money every minute its up and running. Sometimes you just need something to run a very small percentage of time, maybe to handle a few requests an hour. You could think of it like a shipping company sending out a tractor trailer to ship a few shoes. Why not just send a bike?
 
-Serverless offers an alternative for these unique compute workloads. Instead of deploying a full app, you only deploy a "function" that does the unit of work you want it to and nothing more. The cloud platform then charges you for when the function runs but none of the time it is sitting idle. For example, check out the pricing model for the [Cloud Functions](https://cloud.google.com/functions/pricing) offering on Google Cloud Platform. They literally give you the first 2 million times your functions runs FOR FREE. And even after that, its only 40 cents per 20 MILLION INVOCATIONS. (*Disclaimer: These costs are accurate as of writing this)
+Serverless offers an alternative for these unique compute workloads. Instead of deploying a full app, you only deploy a "function" that does the unit of work you want it to and nothing more. The cloud platform then charges you for when the function runs but none of the time it is sitting idle. For example, check out the pricing model for the [Cloud Functions](https://cloud.google.com/functions/pricing) offering on Google Cloud Platform. They literally give you the first 2 million times your functions runs FOR FREE. And even after that, its only 40 cents per MILLION INVOCATIONS. (*Disclaimer: These costs are accurate as of writing this)
+
+{% call editorial_note("January 2027") %}
+<p>This post previously gave the price as 40 cents per 20 million invocations. The <a href="https://cloud.google.com/functions/pricing">pricing page</a>, which now redirects to Cloud Run pricing, lists a default rate of $0.40 per 1 million requests after the first 2 million each month. Compute time and memory are priced separately.</p>
+{% endcall %}
 
 The clear advantage of this model is obviously the lower cost and opportunity to write less code to get simple jobs done. However a cloud function (today) still takes some time to get "warmed up" and will probably not be as responsive as a continuously running app on the first invocation. Consider this for processes that are pretty simple functionally and don't need to run super fast from the get go.
 
@@ -147,6 +151,10 @@ Examples of managed ML and AI cloud solutions:
 * [IBM Watson](https://www.ibm.com/cloud/ai) (Yes, Watson from Jeopardy is now a product you can use)
 * [Clarifai](https://clarifai.com/)
 * [AWS Rekognition](https://aws.amazon.com/rekognition/)
+
+{% call editorial_note("January 2027") %}
+<p>The Google Dialogflow link above now redirects to a page for Customer Experience Agent Studio, Google Cloud's platform for building conversational agents, which does not mention Dialogflow.</p>
+{% endcall %}
 
 ### Configuration and Administration
 

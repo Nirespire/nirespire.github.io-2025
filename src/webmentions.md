@@ -20,7 +20,7 @@ This site uses [**webmention.io**](https://webmention.io/), a free, open-source 
 ### 1. Sign Up on webmention.io
 
 - Go to [webmention.io](https://webmention.io/) and sign in using your domain.
-- The service will ask you to verify ownership by adding `<a>` or `<link>` tags with `rel="me"` to your site, pointing to your profiles on platforms like GitHub or Twitter.
+- The service will ask you to verify ownership by adding `<a>` or `<link>` tags with `rel="me"` to your site, pointing to your profiles on platforms like GitHub or X.
 
 ### 2. Add a Discovery Link to Your Site
 
