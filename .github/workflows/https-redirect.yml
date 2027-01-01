@@ -1,7 +1,8 @@
 name: HTTPS redirect check
 
-# "Enforce HTTPS" is a setting only a person can flip, so nothing in the code
-# can hold it. This fails while plain HTTP is served instead of redirected (#560).
+# "Enforce HTTPS" and the repository's Website field are settings only a person
+# can change, so nothing in the code can hold them. This fails while plain HTTP
+# is served instead of redirected (#560), or the field is not https:// (#615).
 on:
   schedule:
     - cron: '0 13 * * 1'
@@ -26,6 +27,21 @@ jobs:
             "301 https://"* | "308 https://"*) ;;
             *)
               echo "::error::http://sanjaynair.me/ does not permanently redirect to HTTPS (README: Hosting and custom domain)."
+              exit 1
+              ;;
+          esac
+
+      - name: Check the repository Website field
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          homepage=$(gh api "repos/$GITHUB_REPOSITORY" --jq .homepage)
+          echo "$homepage"
+          case "$homepage" in
+            https://sanjaynair.me | https://sanjaynair.me/) ;;
+            *)
+              echo "::error::The repository Website field is not https://sanjaynair.me (README: Hosting and custom domain)."
               exit 1
               ;;
           esac

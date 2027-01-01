@@ -65,8 +65,9 @@ undocumented for two months, #475).
   without them it warns rather than fails. Its merges deploy through
   `deploy-backstop.yml`.
 - `.github/workflows/https-redirect.yml` — weekly: fails while
-  `http://sanjaynair.me/` is not redirected to HTTPS (a person's
-  [setting](../../README.md#hosting-and-custom-domain)).
+  `http://sanjaynair.me/` is not redirected to HTTPS, or the repository's
+  Website field is not `https://` (a person's
+  [settings](../../README.md#hosting-and-custom-domain)).
 - `.github/workflows/ruleset-drift.yml` — weekly: fails while `main` does not
   enforce the ruleset file (`scripts/check-ruleset-drift.js`).
 - `.github/workflows/claude-code-review.yml` — Claude review on PRs, skipped

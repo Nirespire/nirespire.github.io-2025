@@ -84,8 +84,11 @@ answers only on the `github.io` project URL.
 Plain HTTP must redirect to HTTPS. Turn on **Settings → Pages → Enforce HTTPS**;
 Cloudflare sits in front of Pages, so also turn on its **SSL/TLS → Edge
 Certificates → Always Use HTTPS** (HSTS is optional, on the same page). Set the
-repository's **Website** field to `https://sanjaynair.me`. The weekly "HTTPS
-redirect check" workflow fails while the redirect is missing.
+repository's **Website** field to `https://sanjaynair.me` (the gear icon next to
+**About**, or
+`gh repo edit Nirespire/nirespire.github.io-2025 --homepage https://sanjaynair.me`).
+The weekly "HTTPS redirect check" workflow fails while the redirect is missing or
+the field is not `https://`.
 
 ## Stacked pull requests
 
